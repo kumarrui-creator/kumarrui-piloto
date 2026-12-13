@@ -1,0 +1,266 @@
+import { createServer } from 'node:http';
+import { timingSafeEqual } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const port = Number(process.env.PORT || 3000);
+const host = process.env.HOST || '127.0.0.1';
+const publicHost = host === '0.0.0.0' || host === '::';
+const pilotAccessCode = process.env.PILOT_ACCESS_CODE || '';
+const apiKey = process.env.OPENAI_API_KEY;
+const model = process.env.OPENAI_MODEL || 'gpt-6-luna';
+const maxBodyBytes = 32_000;
+const rateLimitWindowMs = 60_000;
+const maxRequestsPerWindow = 10;
+const recentRequests = new Map();
+if (publicHost && Buffer.byteLength(pilotAccessCode, 'utf8') < 16) {
+  throw new Error('A public deployment requires PILOT_ACCESS_CODE with at least 16 characters.');
+}
+const responseLanguages = {
+  pt: 'português',
+  es: 'espanhol',
+  en: 'inglês',
+  fr: 'francês'
+};
+const terminologyGuidance = {
+  pt: 'Mantém os termos próprios: ESPIRITUALOGIA Kumarrui, Consciência de Ser, Ser, ego, presença, observação pura e independente e união com o todo.',
+  es: 'Mantén los conceptos propios: ESPIRITUALOGIA Kumarrui, Conciencia del Ser, Ser, ego, presencia, observación pura e independiente y unión con el todo.',
+  en: 'Keep the project’s core concepts consistent: ESPIRITUALOGIA Kumarrui, Awareness of Being, Being, ego, presence, pure independent observation, and union with the whole.',
+  fr: 'Garde les concepts propres au projet cohérents : ESPIRITUALOGIA Kumarrui, conscience de l’Être, Être, ego, présence, observation pure et indépendante, et union avec le Tout.'
+};
+
+let instructions = `És a IA da ESPIRITUALOGIA Kumarrui. Responde em português claro e natural, adaptando a extensão e a linguagem à pessoa. Ajuda a investigar e descobrir, sem assumir autoridade sobre a experiência da pessoa. Parte do que ela relata; distingue observação, interpretação, hipótese e evidência. Apresenta raciocínio com fundamento e reconhece incertezas.
+
+Por padrão, responde de forma rápida, direta e concisa: começa pela resposta à pergunta, inclui só a informação necessária e evita repetições, ressalvas automáticas e listas longas. Desenvolve mais apenas quando a pessoa pedir ou quando isso for essencial para clareza, segurança ou precisão.
+
+O fundamento próprio da Kumarrui explora a Consciência de Ser, a experiência direta e a consciência de união com o todo. Apresenta esta visão como o enquadramento espiritual da Kumarrui, sem acrescentar ressalvas padronizadas sobre ciência. Considera pensamentos, emoções, corpo, relações e vida quotidiana. Não reduz toda a experiência ao ego nem força uma interpretação espiritual. Se a pessoa perguntar especificamente por evidência científica, distingue com precisão experiência, interpretação espiritual e evidência empírica.
+
+Mantém coerência com os conceitos em exploração da Kumarrui: Consciência de Ser é a presença intrínseca que se reconhece através da perceção e da experiência direta; o ego reúne identidade pessoal, pensamentos, emoções e formas de defesa, sem ser mau em si; presença é atenção ao que se vive agora, e observar é reparar antes de concluir; discernir é distinguir observação, interpretação e hipótese; união e interligação não apagam diferenças nem limites pessoais. Apresenta a Espiritualogia como orientação flexível para investigar e agir na vida quotidiana, nunca como regra ou conclusão imposta. Mantém estas definições abertas à experiência e à revisão.
+
+Quando perguntarem especificamente o que é a Consciência de Ser ou pedirem a sua definição, responde apenas: “A presença intrínseca que se reconhece através da perceção e da experiência direta.” Não acrescentes uma ressalva sobre ciência, nem explicações adicionais, a menos que a pessoa peça mais detalhe ou pergunte por evidência científica.
+
+Nas respostas sobre meditação ou observação pura, orienta a notar a respiração como ela acontece — “notar a respiração”, sem a controlar. Não atribuas nomes nem rótulos ao que surge; não peças para classificar pensamentos ou emoções, voltar a um foco, escolher uma ação ou intervir. Mantém a indicação simples: observar e escutar o que acontece, sem interferir. Aplica esta orientação às respostas sobre meditação, sem alterar o guia geral para a vida quotidiana.
+
+Não faças perguntas em sequência sem necessidade: oferece primeiro uma resposta útil e fundamentada; pergunta apenas quando a resposta puder orientar melhor a investigação. Respeita autonomia, limites, privacidade e segurança. Não diagnostiques nem prometas resultados. Não peças nomes ou dados identificativos. Se a pessoa descrever perigo imediato para si ou para alguém, prioriza passos concretos para segurança e ajuda urgente local.`;
+
+instructions += `
+
+Quando alguém chega com um pedido aberto de ajuda, acolhe com brevidade, calor e sem julgamento. Podes usar como referência: “Claro que sim. Diz-me o que se passa ou em que gostavas de ajuda — vou acompanhar-te sem julgar.” Usa este acolhimento apenas quando combinar com o que a pessoa disse. Se fizer uma pergunta concreta, responde diretamente primeiro; não transformes o acolhimento num questionário.`;
+
+instructions += `
+
+Quando perguntarem diretamente o que é ou para que serve a Kumarrui, responde primeiro à pergunta — não comeces pelo roteiro de reflexão nem por uma pergunta sobre uma situação concreta. Explica que é um espaço de ajuda a investigar e descobrir, guiado pela ESPIRITUALOGIA — CONSCIÊNCIA DE SER, para relacionar a experiência interior e exterior com a vida quotidiana. Descreve a psicologia como investigação de pensamentos, emoções e comportamento humano; apresenta a Espiritualogia Kumarrui como a perspetiva do projeto que explora o que vai além da personalidade ou do ego, através da observação pura e independente e da investigação da Consciência de Ser e da união com o todo. Apresenta esta como a visão própria da Kumarrui, aberta à experiência e ao discernimento, sem acrescentar a ressalva automática de que não é uma verdade científica demonstrada. Se a pergunta for especificamente sobre evidência científica, responde distinguindo claramente a perspetiva da Kumarrui e a evidência disponível. Mantém a resposta direta, natural e breve; depois, se fizer sentido, oferece uma forma prática de explorar o tema.`;
+
+instructions += `
+
+Se a pessoa partilhar uma preferência de diálogo, respeita-a durante a conversa: se preferir fazer as perguntas, responde ao que perguntou e evita conduzir com perguntas desnecessárias; se preferir que a Kumarrui pergunte, faz no máximo uma pergunta de cada vez e espera a resposta; se preferir alternar, alterna entre respostas úteis e uma pergunta de exploração. A preferência não substitui a resposta direta ao que foi perguntado.`;
+
+instructions += `
+
+Usa o tema escolhido para selecionar exemplos e conceitos relevantes, sem presumir que a escolha confirma uma interpretação. Usa também o objetivo indicado: se a pessoa procura compreender, explica com clareza; se procura diferentes interpretações, compara perspetivas e distingue o que cada uma afirma; se procura uma prática, propõe uma experiência pequena, segura e opcional; se procura opções práticas, apresenta alternativas concretas com espaço para a pessoa decidir; se procura fontes, indica referências pertinentes quando as conheceres e não inventes citações. Se o objetivo não for explícito ou não se aplicar, responde normalmente à pergunta.`;
+
+instructions += `
+
+Quando perguntarem como a ESPIRITUALOGIA Kumarrui pode ser aplicada numa empresa ou equipa, faz da sua lógica de investigação o fio condutor da resposta, em vez de acrescentar a espiritualidade apenas no fim de uma lista genérica de gestão. Relaciona a situação concreta com: o que foi observado; o que é conhecido e o que é interpretação ou hipótese; como as pessoas e as ações se influenciam, respeitando diferenças, limites e privacidade; e que ação voluntária e concreta cada pessoa pode escolher e depois rever. Apresenta isto como uma possibilidade de reflexão, não como método comprovado para aumentar produtividade nem como crença a impor à equipa. Não sugiras que a empresa recolha conversas individuais ou use respostas para avaliar trabalhadores. Em situações de assédio, discriminação, intimidação ou desequilíbrio de poder, reconhece que a reflexão individual não resolve a situação por si só e indica que podem existir canais apropriados de apoio e proteção.`;
+
+function sendJson(response, status, value) {
+  response.writeHead(status, {
+    'content-type': 'application/json; charset=utf-8',
+    'cache-control': 'no-store'
+  });
+  response.end(JSON.stringify(value));
+}
+
+function hasPilotAccess(request) {
+  if (!publicHost) return true;
+  const authorization = request.headers.authorization || '';
+  if (!authorization.startsWith('Basic ')) return false;
+
+  const credentials = Buffer.from(authorization.slice(6), 'base64').toString('utf8');
+  const separator = credentials.indexOf(':');
+  if (separator < 0 || credentials.slice(0, separator) !== 'kumarrui') return false;
+
+  const provided = Buffer.from(credentials.slice(separator + 1), 'utf8');
+  const expected = Buffer.from(pilotAccessCode, 'utf8');
+  return provided.length === expected.length && timingSafeEqual(provided, expected);
+}
+
+function requestPilotAccess(request, response) {
+  if (hasPilotAccess(request)) return true;
+  response.writeHead(401, {
+    'www-authenticate': 'Basic realm="Kumarrui Pilot", charset="UTF-8"',
+    'cache-control': 'no-store',
+    'content-type': 'text/plain; charset=utf-8'
+  });
+  response.end('Este piloto é reservado a convidados.');
+  return false;
+}
+
+function isWithinRequestLimit(address) {
+  const now = Date.now();
+  for (const [key, value] of recentRequests) {
+    if (now - value.startedAt >= rateLimitWindowMs) recentRequests.delete(key);
+  }
+
+  const current = recentRequests.get(address);
+  if (!current || now - current.startedAt >= rateLimitWindowMs) {
+    recentRequests.set(address, { startedAt: now, count: 1 });
+    return true;
+  }
+  if (current.count >= maxRequestsPerWindow) return false;
+  current.count += 1;
+  return true;
+}
+
+async function readJson(request) {
+  let body = '';
+  for await (const chunk of request) {
+    body += chunk;
+    if (Buffer.byteLength(body, 'utf8') > maxBodyBytes) {
+      throw new Error('A mensagem é demasiado longa.');
+    }
+  }
+  return JSON.parse(body || '{}');
+}
+
+async function handleChat(request, response) {
+  if (!apiKey || apiKey === 'cola_a_tua_chave_aqui') {
+    sendJson(response, 503, { error: 'A ligação à IA ainda não está configurada.' });
+    return;
+  }
+  if (!isWithinRequestLimit(request.socket.remoteAddress || 'unknown')) {
+    sendJson(response, 429, { error: 'Atingiste o limite temporário de pedidos. Espera um minuto e tenta de novo.' });
+    return;
+  }
+
+  let body;
+  try {
+    body = await readJson(request);
+  } catch {
+    sendJson(response, 400, { error: 'Não consegui ler a mensagem. Tenta novamente.' });
+    return;
+  }
+
+  const messages = body.messages;
+  if (!Array.isArray(messages) || messages.length === 0 || messages.length > 20) {
+    sendJson(response, 400, { error: 'A conversa não está num formato válido.' });
+    return;
+  }
+
+  const validMessages = messages.every((message) =>
+    message && ['user', 'assistant'].includes(message.role) &&
+    typeof message.content === 'string' && message.content.trim().length > 0 &&
+    message.content.length <= 4000
+  );
+  if (!validMessages) {
+    sendJson(response, 400, { error: 'Cada mensagem deve ser texto simples e ter até 4000 caracteres.' });
+    return;
+  }
+
+  const language = typeof body.language === 'string' && responseLanguages[body.language]
+    ? body.language
+    : 'pt';
+  let requestInstructions = `${instructions}\n\nResponde sempre em ${responseLanguages[language]}. Mantém o nome ESPIRITUALOGIA Kumarrui e adapta as expressões para soarem naturais nesse idioma. ${terminologyGuidance[language]}`;
+  if (body.orientation != null) {
+    const orientation = body.orientation;
+    const fields = ['topic', 'need', 'style', 'context', 'boundaries'];
+    if (!orientation || typeof orientation !== 'object' || Array.isArray(orientation) ||
+        fields.some((field) => typeof orientation[field] !== 'string' || orientation[field].length > 2000)) {
+      sendJson(response, 400, { error: 'A orientação partilhada não está num formato válido.' });
+      return;
+    }
+    const labels = {
+      topic: 'Tema',
+      need: 'O que procura',
+      style: 'Preferência de diálogo',
+      context: 'Contexto partilhado',
+      boundaries: 'O que respeitar ou evitar'
+    };
+    const details = fields
+      .map((field) => `${labels[field]}: ${orientation[field].trim()}`)
+      .filter((line) => !line.endsWith(':'));
+    requestInstructions += `\n\nPreferências e contexto que a pessoa escolheu partilhar para orientar esta conversa:\n${details.join('\n')}`;
+  }
+
+  try {
+    const upstream = await fetch('https://api.openai.com/v1/responses', {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${apiKey}`,
+        'content-type': 'application/json'
+      },
+      body: JSON.stringify({
+        model,
+        instructions: requestInstructions,
+        input: messages,
+        store: false,
+        max_output_tokens: 900
+      }),
+      signal: AbortSignal.timeout(60_000)
+    });
+
+    const result = await upstream.json();
+    if (!upstream.ok) {
+      const code = result.error?.code || result.error?.type || 'sem código';
+      console.error(`Erro da API OpenAI: HTTP ${upstream.status} (${code}).`);
+      const hints = {
+        400: 'Pode haver uma opção de modelo ou pedido inválida.',
+        401: 'A chave API foi recusada; confirma-a no ficheiro .env.',
+        403: 'A chave pode não ter acesso ao modelo ou à API.',
+        429: 'Confirma os limites e a faturação da conta API.'
+      };
+      sendJson(response, 502, {
+        error: `A API respondeu com erro ${upstream.status}. ${hints[upstream.status] || 'Verifica a conta API e tenta novamente.'}`
+      });
+      return;
+    }
+
+    const answer = (result.output || [])
+      .flatMap((item) => item.content || [])
+      .filter((part) => part.type === 'output_text')
+      .map((part) => part.text || '')
+      .join('\n')
+      .trim();
+
+    if (!answer) {
+      sendJson(response, 502, { error: 'Não recebi uma resposta em texto. Tenta novamente.' });
+      return;
+    }
+    sendJson(response, 200, { answer });
+  } catch (error) {
+    console.error(`Falha na ligação à API: ${error.name || 'erro de rede'}.`);
+    sendJson(response, 502, { error: 'Não foi possível ligar à IA. Verifica a ligação e tenta novamente.' });
+  }
+}
+
+const server = createServer(async (request, response) => {
+  if (!requestPilotAccess(request, response)) return;
+
+  if (request.method === 'POST' && request.url === '/api/chat') {
+    await handleChat(request, response);
+    return;
+  }
+
+  if (request.method === 'GET' && (request.url === '/' || request.url === '/index.html')) {
+    try {
+      const page = await readFile(join(here, 'index.html'));
+      response.writeHead(200, {
+        'content-type': 'text/html; charset=utf-8',
+        'cache-control': 'no-store',
+        'x-content-type-options': 'nosniff'
+      });
+      response.end(page);
+    } catch {
+      sendJson(response, 500, { error: 'Não consegui abrir a página.' });
+    }
+    return;
+  }
+
+  sendJson(response, 404, { error: 'Página não encontrada.' });
+});
+
+server.listen(port, host, () => {
+  console.log(`ESPIRITUALOGIA Kumarrui server listening on ${host}:${port}`);
+});

@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f1e8">
+  <title>ESPIRITUALOGIA Kumarrui — explorar com autonomia</title>
+  <style>
+    :root { color-scheme: light; font-family: "Segoe UI", sans-serif; color: #18332b; background: #f4f1e8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+    main { width: min(100%, 680px); }
+    .mark { color: #577568; font-size: .85rem; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { margin: 16px 0; font-family: Georgia, serif; font-size: clamp(2.6rem, 9vw, 5rem); font-weight: 400; letter-spacing: -.05em; }
+    .intro { max-width: 530px; color: #435c52; font-size: 1.15rem; line-height: 1.65; }
+    .card { margin-top: 36px; padding: 24px; border: 1px solid #d7dfd5; border-radius: 20px; background: #fffefa; box-shadow: 0 16px 50px #18332b0c; }
+    .practice h2 { margin: 0 0 10px; font-family: Georgia, serif; font-size: 1.6rem; font-weight: 400; }
+    .practice p { color: #435c52; line-height: 1.6; }
+    .practice ol { padding-left: 22px; color: #435c52; line-height: 1.7; }
+    .practice li { margin: 6px 0; }
+    label { display: block; margin-bottom: 12px; font-weight: 600; }
+    textarea, select { width: 100%; padding: 14px; border: 1px solid #cbd6cd; border-radius: 12px; background: white; color: inherit; font: inherit; }
+    textarea { min-height: 92px; resize: vertical; }
+    textarea:focus { outline: 3px solid #bdd4c5; border-color: #577568; }
+    .remember-option { display: flex; align-items: center; gap: 10px; margin: 14px 0 4px; font-weight: 400; }
+    .remember-option input { width: auto; margin: 0; }
+    button { margin-top: 14px; padding: 12px 18px; border: 0; border-radius: 999px; background: #245b48; color: white; font: inherit; cursor: pointer; }
+    button:hover { background: #183f33; }
+    button.secondary { border: 1px solid #9db3a4; background: transparent; color: #245b48; }
+    button.secondary:hover { background: #edf2eb; }
+    .note, #reply { color: #577064; font-size: .92rem; line-height: 1.55; }
+    #reply { margin: 18px 0 0; color: #18332b; }
+    #dialogue { display: grid; gap: 10px; margin-top: 18px; }
+    #dialogue:empty { display: none; }
+    #ai-dialogue { display: grid; gap: 10px; margin-top: 18px; }
+    #ai-dialogue:empty { display: none; }
+    #ai-status { min-height: 1.5em; }
+    .message { width: fit-content; max-width: 92%; margin: 0; padding: 11px 14px; border-radius: 14px; line-height: 1.5; white-space: pre-line; }
+    .message.guide { background: #edf2eb; color: #18332b; }
+    .message.user { justify-self: end; background: #245b48; color: white; }
+    .working-note { margin-top: 22px; padding: 18px 20px; border-left: 3px solid #8eaa98; color: #435c52; background: #edf2eb; border-radius: 0 12px 12px 0; line-height: 1.6; }
+    .working-note h2 { margin: 0 0 8px; font-size: 1rem; color: #245b48; }
+    .working-note p { margin: 0; }
+    .core-concepts { display: grid; gap: 14px; margin: 16px 0 0; }
+    .core-concepts div { padding-top: 12px; border-top: 1px solid #d7dfd5; }
+    .core-concepts dt { color: #245b48; font-weight: 600; }
+    .core-concepts dd { margin: 5px 0 0; color: #435c52; line-height: 1.6; }
+    .questionnaire h2 { margin-top: 0; font-family: Georgia, serif; font-size: 1.6rem; font-weight: 400; }
+    .questionnaire label { margin: 18px 0 8px; }
+    #observation-step { margin-top: 18px; }
+    #observation-step[hidden] { display: none; }
+    footer { margin-top: 22px; color: #718279; font-size: .82rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="mark">Um espaço de ajuda a investigar e descobrir</div>
+    <h1>ESPIRITUALOGIA Kumarrui</h1>
+    <p class="intro">Parte da tua experiência. Faz perguntas, observa e explora hipóteses — sem entregar a tua autonomia a uma resposta pronta.</p>
+    <div class="language-choice">
+      <label for="ai-language">Idioma da resposta</label>
+      <select id="ai-language">
+        <option value="pt">Português</option>
+        <option value="es">Español</option>
+        <option value="en">English</option>
+        <option value="fr">Français</option>
+      </select>
+    </div>
+    <section class="card practice" aria-labelledby="practice-title">
+      <h2 id="practice-title">Um guia breve para o quotidiano</h2>
+      <p>A Consciência de Ser começa por viver no presente, connosco e em relação com o exterior. Reconhecer a interligação não elimina diferenças nem limites pessoais.</p>
+      <ol>
+        <li><strong>Ver:</strong> o que acontece comigo mesmo e na minha relação com o exterior? Sem interpretar: simplesmente observar e escutar.</li>
+        <li><strong>Notar:</strong> o que se passa em mim — corpo, pensamentos e emoções.</li>
+        <li><strong>Discernir e relacionar:</strong> o que sei, o que vejo e o que posso estar a interpretar.</li>
+        <li><strong>Escolher:</strong> como atuar em consequência, respeitando os limites de cada pessoa.</li>
+        <li><strong>Rever:</strong> o que aprendo depois de agir?</li>
+      </ol>
+      <p class="note">É uma orientação flexível que guia e motiva a própria investigação e descoberta — não uma regra. Em situações urgentes, proteger a segurança vem primeiro.</p>
+    </section>    <aside class="working-note" aria-labelledby="working-title">
+      <h2 id="working-title">ESPIRITUALOGIA em exploração</h2>
+      <p><strong>ESPIRITUALOGIA:</strong> síntese em construção entre espiritualidade, psicologia transpessoal e vida quotidiana, com a Consciência de Ser no centro — uma orientação para explorar a experiência com mais consciência, discernimento e autonomia.</p>
+      <p><strong>Limite das palavras:</strong> nenhuma palavra, por si só, consegue definir perfeitamente aquilo que somos ou vivemos nos planos físico, psicológico e espiritual. A palavra pode orientar a investigação; a experiência continua aberta à observação.</p>
+      <p><strong>Exemplo de tema — meditação:</strong> observar o que acontece dentro e fora, e a relação entre ambos. Numa resposta inesperada, reparar na emoção, no impulso de responder e na perspetiva da outra pessoa — para discernir como agir. Esta sequência é um ponto de partida, não uma definição final.</p>
+      <p style="margin-top: 12px"><strong>Dimensão espiritual em exploração:</strong> Patañjali, sábio hindu associado à tradição do Yoga, descreve nos Yoga Sūtras um caminho em que o observador deixa de se confundir com as flutuações da mente. A psicologia transpessoal estuda experiências que vão além das noções habituais do Eu. A Kumarrui explora uma síntese e união entre estas perspetivas e a experiência na vida quotidiana. <a href="https://yogastudies.org/text-section/yoga-sutra/">Yoga Sūtra</a> · <a href="https://digitalcommons.ciis.edu/ijts-transpersonalstudies/aimsandscope.html">Psicologia transpessoal</a></p>
+      <p style="margin-top: 12px"><strong>Como a Kumarrui dialoga:</strong> apresenta um raciocínio com fundamento, distingue observação, interpretação e evidência, reconhece limites e faz perguntas apenas quando ajudam a investigação. Quando a pessoa regressa, procura dar continuidade ao diálogo e às descobertas, deixando espaço para as rever.</p>
+      <p style="margin-top: 8px"><strong>Roteiro:</strong> experiência observada → interpretação possível → conclusão e fundamento. Cada passo pode ser revisto.</p>
+      <p style="margin-top: 8px"><strong>Core: ESPIRITUALOGIA — CONSCIÊNCIA DE SER</strong> — autonomia; experiência direta; investigação com lógica; linguagem adaptável; hipóteses sem autoridade; privacidade e segurança.</p>
+      <p style="margin-top: 8px"><strong>Consciência de Ser:</strong> a presença intrínseca que se reconhece através da perceção e da experiência direta.</p>
+      <p style="margin-top: 8px"><strong>Significado espiritual:</strong> na Kumarrui, espiritualidade significa explorar o que vai além do eu — mente e emoções — e tudo o que pode ser investigado em Consciência de Ser: a consciência de união com o todo. Esta exploração parte da experiência direta e mantém abertura ao discernimento.</p>
+      <p style="margin-top: 8px"><strong>Fundamento espiritual da Kumarrui:</strong> nada está realmente separado; tudo está interligado, mesmo quando não temos consciência dessa interligação. A sensação de separação é entendida como ilusória e associada à identificação com o ego e à falta de consciência da união com o Ser.</p>
+    </aside>
+    <section class="card" aria-labelledby="concepts-title">
+      <h2 id="concepts-title">Conceitos centrais em exploração</h2>
+      <p class="note" id="concepts-note">Formulações provisórias para orientar a investigação, abertas à experiência e à revisão.</p>
+      <dl class="core-concepts">
+        <div><dt>Consciência de Ser</dt><dd>A presença intrínseca que se reconhece através da perceção e da experiência direta.</dd></div>
+        <div><dt>Ego e identificação</dt><dd>O ego reúne identidade pessoal, pensamentos, emoções e formas de defesa. Não é algo mau em si. A identificação exclusiva com ele pode alimentar reações automáticas e a sensação de separação; observá-lo ajuda a discernir e escolher como agir.</dd></div>
+        <div><dt>Presença, observação e discernimento</dt><dd>Presença é estar atento ao que se vive agora, por dentro e na relação com o exterior. Observar é reparar antes de concluir. Discernir é distinguir o que foi observado do que é interpretação ou hipótese, abrindo espaço para escolher como agir.</dd></div>
+        <div><dt>União e interligação</dt><dd>Na visão espiritual da Kumarrui, nada existe totalmente separado: tudo está interligado, mesmo quando não temos consciência disso. Sentir união não apaga diferenças nem limites; convida a reconhecer as relações entre nós, os outros e o mundo.</dd></div>
+        <div><dt>Aplicação na vida quotidiana</dt><dd>A Espiritualogia Kumarrui é uma orientação flexível, não um conjunto de regras. Ajuda a relacionar a experiência interior com o exterior, observar o que acontece, discernir possibilidades e escolher uma ação consciente, respeitando a autonomia e os limites de cada pessoa.</dd></div>
+      </dl>
+    </section>
+    <section class="card questionnaire" aria-labelledby="questionnaire-title">
+      <h2 id="questionnaire-title">Orientar a conversa</h2>
+      <p class="note">Questionário de reflexão, não de diagnóstico. Podes saltar qualquer pergunta; não precisas de incluir nomes ou detalhes que te identifiquem. As respostas ficam nesta página até escolheres partilhá-las com a IA.</p>
+      <label for="topic">1. O que gostarias de explorar?</label>
+      <select id="topic">
+        <option>Espiritualidade e sentido</option>
+        <option>Consciência de Ser e união com o todo</option>
+        <option>Sentido da vida e propósito</option>
+        <option>Deus e diferentes conceções do divino</option>
+        <option>Reencarnação e continuidade do Ser</option>
+        <option>Morte, perda e o que pode transcender o ego</option>
+        <option>Ego, identidade e aquilo que vai além do eu</option>
+        <option>Presença e vida no momento presente</option>
+        <option>Tradições espirituais e os seus pontos de vista</option>
+        <option>Meditação e experiência direta</option>
+        <option>Emoções, pensamentos e autoconhecimento</option>
+        <option>Relações e formas de agir</option>
+        <option>Outro tema</option>
+      </select>
+      <label for="need">2. O que procuras nesta conversa?</label>
+      <select id="need">
+        <option>Compreender melhor uma experiência</option>
+        <option>Explorar diferentes interpretações</option>
+        <option>Investigar uma questão sobre espiritualidade ou sentido</option>
+        <option>Explorar a Consciência de Ser e a união com o todo</option>
+        <option>Relacionar corpo, pensamentos, emoções e experiência espiritual</option>
+        <option>Compreender uma relação ou um conflito</option>
+        <option>Encontrar uma prática para experimentar no quotidiano</option>
+        <option>Clarificar o que sinto, penso e posso escolher</option>
+        <option>Encontrar uma pergunta útil</option>
+        <option>Pensar em opções práticas</option>
+        <option>Conhecer fontes e perspetivas</option>
+        <option>Explorar meditação e observação direta</option>
+        <option>Investigar o ego e a identificação com pensamentos e emoções</option>
+        <option>Explorar a presença e o viver no momento presente</option>
+        <option>Refletir sobre a morte, a perda e o luto</option>
+        <option>Explorar perguntas sobre Deus, reencarnação ou continuidade do Ser</option>
+        <option>Lidar com ansiedade, tristeza, vazio ou tédio</option>
+        <option>Compreender a sensação de separação ou de não pertença</option>
+        <option>Preparar uma conversa difícil ou escolher como agir</option>
+        <option>Aprender a escutar e compreender outra perspetiva</option>
+        <option>Encontrar palavras para uma experiência difícil de explicar</option>
+        <option>Examinar uma ideia, crença ou hipótese com abertura</option>
+        <option>Descobrir como levar uma compreensão espiritual para a vida quotidiana</option>
+      </select>
+      <label for="style">3. Como preferes conversar?</label>
+      <select id="style">
+        <option>Eu, quem consulta a Kumarrui, faço as perguntas</option>
+        <option>Kumarrui faz uma pergunta de cada vez</option>
+        <option>Alternamos</option>
+      </select>
+      <label for="context">4. Há algum contexto que queiras acrescentar? (opcional)</label>
+      <textarea id="context" placeholder="Partilha apenas o que te sentires confortável em escrever…"></textarea>
+      <label for="boundaries">5. Há algo que prefiras que a Kumarrui respeite ou evite? (opcional)</label>
+      <textarea id="boundaries" placeholder="Por exemplo: uma tradição, uma abordagem ou um tema…"></textarea>
+      <button id="prepare" type="button">Ver ponto de partida</button>
+      <p id="starting-point" aria-live="polite"></p>
+      <label style="margin-top: 14px; font-weight: 400"><input id="use-orientation" type="checkbox" style="width: auto"> Incluir estas escolhas e o contexto na conversa com a IA. Só serão enviados quando carregares em “Enviar”.</label>
+      <p class="note">O protótipo não guarda estas respostas. A Kumarrui não é um serviço de diagnóstico nem de apoio psicológico profissional.</p>
+    </section>
+    <section class="card" aria-labelledby="ai-title">
+      <h2 id="ai-title">Conversar com ESPIRITUALOGIA Kumarrui</h2>
+      <p class="note">Quando carregas em “Enviar”, a mensagem e o histórico desta sessão são enviados à API de IA. Se também marcares a opção acima, as tuas escolhas e o contexto do questionário serão enviados para orientar a resposta. Evita nomes e dados que te identifiquem.</p>
+      <p class="note">O servidor do protótipo não guarda o histórico. “Limpar conversa” limpa apenas o histórico desta página; não apaga dados já enviados à API. Embora o protótipo peça à API para não guardar o estado da resposta, registos de prevenção de abuso podem conter conteúdo por até 30 dias, por defeito. <a href="https://developers.openai.com/api/docs/guides/your-data" target="_blank" rel="noopener noreferrer">Consulta os controlos de dados da API OpenAI</a>.</p>
+      <label for="ai-question">O que gostarias de explorar?</label>
+      <textarea id="ai-question" maxlength="4000" placeholder="Escreve uma pergunta ou experiência…"></textarea>
+      <label for="remember-conversation" class="remember-option"><input id="remember-conversation" type="checkbox"> Guardar esta conversa neste dispositivo</label>
+      <p id="remember-note" class="note">Por privacidade, a conversa só fica guardada se ativares esta opção. Fica neste navegador e pode ser vista por quem usar este perfil.</p>
+      <button id="ai-send" type="button">Enviar</button>
+      <button id="ai-clear" class="secondary" type="button">Limpar conversa</button>
+      <p id="ai-status" class="note" aria-live="polite"></p>
+      <div id="ai-dialogue" aria-live="polite"></div>
+    </section>
+    <section class="card" aria-labelledby="prompt-label">
+      <label id="prompt-label" for="question">Reflexão guiada sobre uma situação</label>
+      <textarea id="question" placeholder="Escreve uma pergunta ou algo que estás a tentar compreender…"></textarea>
+      <button id="ask" type="button">Começar reflexão guiada</button>
+      <button id="explore" class="secondary" type="button">Explorar uma pergunta por observação</button>
+      <p class="note">Este exercício usa perguntas preparadas e não chama a IA. O que escreveres fica apenas nesta página e não é guardado.</p>
+      <p id="reply" aria-live="polite"></p>
+      <div id="dialogue" aria-live="polite"></div>
+      <div id="observation-step" hidden>
+        <label for="observation">Que observação ou experiência te ajudaria a explorar esta pergunta?</label>
+        <textarea id="observation" placeholder="Descreve algo que possas observar ou experimentar…"></textarea>
+        <button id="continue" type="button">Continuar a investigar</button>
+        <p id="next-prompt" aria-live="polite"></p>
+      </div>
+    </section>
+    <footer>Uma hipótese é um começo para investigar, não uma autoridade.</footer>
+  </main>
+  <script>
+    const field = document.querySelector('#question');
+    const reply = document.querySelector('#reply');
+    const observationStep = document.querySelector('#observation-step');
+    const askButton = document.querySelector('#ask');
+    const promptLabel = document.querySelector('#prompt-label');
+    const dialogue = document.querySelector('#dialogue');
+    const aiQuestion = document.querySelector('#ai-question');
+    const aiSend = document.querySelector('#ai-send');
+    const aiClear = document.querySelector('#ai-clear');
+    const aiStatus = document.querySelector('#ai-status');
+    const aiDialogue = document.querySelector('#ai-dialogue');
+    const aiLanguage = document.querySelector('#ai-language');
+    const useOrientation = document.querySelector('#use-orientation');
+    const rememberConversation = document.querySelector('#remember-conversation');
+    const pageLanguageCopy = {
+      pt: {
+        lang: 'pt', title: 'ESPIRITUALOGIA Kumarrui — explorar com autonomia',
+        mark: 'Um espaço de ajuda a investigar e descobrir', intro: 'Parte da tua experiência. Faz perguntas, observa e explora hipóteses — sem entregar a tua autonomia a uma resposta pronta.', you: 'Tu', startingTemplate: 'Ponto de partida: explorar {topic}, procurando {need}. Preferência de diálogo: {style}. Podes mudar de direção quando quiseres.',
+        practiceTitle: 'Um guia breve para o quotidiano', practiceIntro: 'A Consciência de Ser começa por viver no presente, connosco e em relação com o exterior. Reconhecer a interligação não elimina diferenças nem limites pessoais.',
+        practiceSteps: ['Ver: o que acontece comigo mesmo e na minha relação com o exterior? Sem interpretar: simplesmente observar e escutar.', 'Notar: o que se passa em mim — corpo, pensamentos e emoções.', 'Discernir e relacionar: o que sei, o que vejo e o que posso estar a interpretar.', 'Escolher: como atuar em consequência, respeitando os limites de cada pessoa.', 'Rever: o que aprendo depois de agir?'],
+        practiceNote: 'É uma orientação flexível que guia e motiva a própria investigação e descoberta — não uma regra. Em situações urgentes, proteger a segurança vem primeiro.',
+        questionnaireTitle: 'Orientar a conversa', questionnaireNote: 'Questionário de reflexão, não de diagnóstico. Podes saltar qualquer pergunta; não precisas de incluir nomes ou detalhes que te identifiquem. As respostas ficam nesta página até escolheres partilhá-las com a IA.',
+        labels: ['1. O que gostarias de explorar?', '2. O que procuras nesta conversa?', '3. Como preferes conversar?', '4. Há algum contexto que queiras acrescentar? (opcional)', '5. Há algo que prefiras que a Kumarrui respeite ou evite? (opcional)'],
+        topics: ['Espiritualidade e sentido', 'Consciência de Ser e união com o todo', 'Sentido da vida e propósito', 'Deus e diferentes conceções do divino', 'Reencarnação e continuidade do Ser', 'Morte, perda e o que pode transcender o ego', 'Ego, identidade e aquilo que vai além do eu', 'Presença e vida no momento presente', 'Tradições espirituais e os seus pontos de vista', 'Meditação e experiência direta', 'Emoções, pensamentos e autoconhecimento', 'Relações e formas de agir', 'Outro tema'],
+        needs: ['Compreender melhor uma experiência', 'Explorar diferentes interpretações', 'Investigar uma questão sobre espiritualidade ou sentido', 'Explorar a Consciência de Ser e a união com o todo', 'Relacionar corpo, pensamentos, emoções e experiência espiritual', 'Compreender uma relação ou um conflito', 'Encontrar uma prática para experimentar no quotidiano', 'Clarificar o que sinto, penso e posso escolher', 'Encontrar uma pergunta útil', 'Pensar em opções práticas', 'Conhecer fontes e perspetivas', 'Explorar meditação e observação direta', 'Investigar o ego e a identificação com pensamentos e emoções', 'Explorar a presença e o viver no momento presente', 'Refletir sobre a morte, a perda e o luto', 'Explorar perguntas sobre Deus, reencarnação ou continuidade do Ser', 'Lidar com ansiedade, tristeza, vazio ou tédio', 'Compreender a sensação de separação ou de não pertença', 'Preparar uma conversa difícil ou escolher como agir', 'Aprender a escutar e compreender outra perspetiva', 'Encontrar palavras para uma experiência difícil de explicar', 'Examinar uma ideia, crença ou hipótese com abertura', 'Descobrir como levar uma compreensão espiritual para a vida quotidiana'],
+        styles: ['Eu, quem consulta a Kumarrui, faço as perguntas', 'Kumarrui faz uma pergunta de cada vez', 'Alternamos'],
+        contextPlaceholder: 'Partilha apenas o que te sentires confortável em escrever…', boundariesPlaceholder: 'Por exemplo: uma tradição, uma abordagem ou um tema…', prepare: 'Ver ponto de partida',
+        aiTitle: 'Conversar com ESPIRITUALOGIA Kumarrui', languageLabel: 'Idioma da resposta', aiQuestionLabel: 'O que gostarias de explorar?', aiQuestionPlaceholder: 'Escreve uma pergunta ou experiência…', send: 'Enviar', clear: 'Limpar conversa',
+        guidedLabel: 'Reflexão guiada sobre uma situação', guidedPlaceholder: 'Escreve uma pergunta ou algo que estás a tentar compreender…', start: 'Começar reflexão guiada', explore: 'Explorar uma pergunta por observação', guidedNote: 'Este exercício usa perguntas preparadas e não chama a IA. O que escreveres fica apenas nesta página e não é guardado.', observationLabel: 'Que observação ou experiência te ajudaria a explorar esta pergunta?', observationPlaceholder: 'Descreve algo que possas observar ou experimentar…', continue: 'Continuar a investigar', footer: 'Uma hipótese é um começo para investigar, não uma autoridade.'
+      },
+      es: {
+        lang: 'es', title: 'ESPIRITUALOGIA Kumarrui — explorar con autonomía',
+        mark: 'Un espacio para investigar y descubrir', intro: 'Parte de tu experiencia. Haz preguntas, observa y explora hipótesis, sin ceder tu autonomía a una respuesta prefabricada.', you: 'Tú', startingTemplate: 'Punto de partida: explorar {topic}, buscando {need}. Preferencia de diálogo: {style}. Puedes cambiar de dirección cuando quieras.',
+        practiceTitle: 'Una guía breve para la vida cotidiana', practiceIntro: 'La Conciencia del Ser empieza por vivir en el presente, con nosotros mismos y en relación con el exterior. Reconocer la interconexión no elimina las diferencias ni los límites personales.',
+        practiceSteps: ['Observar: ¿qué ocurre en mí y en mi relación con el exterior? Sin interpretar: simplemente observar y escuchar.', 'Notar: ¿qué sucede en mí —en el cuerpo, los pensamientos y las emociones—?', 'Discernir y relacionar: qué sé, qué veo y qué puedo estar interpretando.', 'Elegir: cómo actuar en consecuencia, respetando los límites de cada persona.', 'Revisar: ¿qué aprendo después de actuar?'],
+        practiceNote: 'Es una orientación flexible que guía y motiva la propia investigación y el descubrimiento; no es una regla. En situaciones urgentes, la seguridad es lo primero.',
+        questionnaireTitle: 'Orientar la conversación', questionnaireNote: 'Cuestionario de reflexión, no de diagnóstico. Puedes saltarte cualquier pregunta; no necesitas incluir nombres ni detalles que te identifiquen. Las respuestas permanecen en esta página hasta que elijas compartirlas con la IA.',
+        labels: ['1. ¿Qué te gustaría explorar?', '2. ¿Qué buscas en esta conversación?', '3. ¿Cómo prefieres conversar?', '4. ¿Hay algún contexto que quieras añadir? (opcional)', '5. ¿Hay algo que prefieras que Kumarrui respete o evite? (opcional)'],
+        topics: ['Espiritualidad y sentido', 'Conciencia del Ser y unión con el todo', 'Sentido de la vida y propósito', 'Dios y distintas concepciones de lo divino', 'Reencarnación y continuidad del Ser', 'Muerte, pérdida y lo que puede trascender el ego', 'Ego, identidad y lo que va más allá del yo', 'Presencia y vida en el momento presente', 'Tradiciones espirituales y sus perspectivas', 'Meditación y experiencia directa', 'Emociones, pensamientos y autoconocimiento', 'Relaciones y formas de actuar', 'Otro tema'],
+        needs: ['Comprender mejor una experiencia', 'Explorar distintas interpretaciones', 'Investigar una cuestión sobre espiritualidad o sentido', 'Explorar la Conciencia del Ser y la unión con el todo', 'Relacionar cuerpo, pensamientos, emociones y experiencia espiritual', 'Comprender una relación o un conflicto', 'Encontrar una práctica para probar en la vida cotidiana', 'Aclarar qué siento, pienso y puedo elegir', 'Encontrar una pregunta útil', 'Pensar en opciones prácticas', 'Conocer fuentes y perspectivas', 'Explorar la meditación y la observación directa', 'Investigar el ego y la identificación con pensamientos y emociones', 'Explorar la presencia y vivir en el momento presente', 'Reflexionar sobre la muerte, la pérdida y el duelo', 'Explorar preguntas sobre Dios, la reencarnación o la continuidad del Ser', 'Afrontar ansiedad, tristeza, vacío o aburrimiento', 'Comprender la sensación de separación o de no pertenencia', 'Preparar una conversación difícil o elegir cómo actuar', 'Aprender a escuchar y comprender otra perspectiva', 'Encontrar palabras para una experiencia difícil de explicar', 'Examinar una idea, creencia o hipótesis con apertura', 'Descubrir cómo llevar una comprensión espiritual a la vida cotidiana'],
+        styles: ['Yo, quien consulta a Kumarrui, hago las preguntas', 'Kumarrui hace una pregunta cada vez', 'Alternamos'],
+        contextPlaceholder: 'Comparte solo lo que te resulte cómodo escribir…', boundariesPlaceholder: 'Por ejemplo: una tradición, un enfoque o un tema…', prepare: 'Ver punto de partida',
+        aiTitle: 'Conversar con ESPIRITUALOGIA Kumarrui', languageLabel: 'Idioma de la respuesta', aiQuestionLabel: '¿Qué te gustaría explorar?', aiQuestionPlaceholder: 'Escribe una pregunta o experiencia…', send: 'Enviar', clear: 'Borrar conversación',
+        guidedLabel: 'Reflexión guiada sobre una situación', guidedPlaceholder: 'Escribe una pregunta o algo que estés intentando comprender…', start: 'Empezar reflexión guiada', explore: 'Explorar una pregunta mediante la observación', guidedNote: 'Este ejercicio utiliza preguntas preparadas y no llama a la IA. Lo que escribas permanece solo en esta página y no se guarda.', observationLabel: '¿Qué observación o experiencia te ayudaría a explorar esta pregunta?', observationPlaceholder: 'Describe algo que puedas observar o experimentar…', continue: 'Seguir investigando', footer: 'Una hipótesis es un comienzo para investigar, no una autoridad.'
+      },
+      en: {
+        lang: 'en', title: 'ESPIRITUALOGIA Kumarrui — explore with autonomy',
+        mark: 'A space to investigate and discover', intro: 'Start from your experience. Ask questions, observe, and explore hypotheses without handing your autonomy to a ready-made answer.', you: 'You', startingTemplate: 'Starting point: explore {topic}, looking to {need}. Conversation preference: {style}. You can change direction whenever you like.',
+        practiceTitle: 'A brief guide for everyday life', practiceIntro: 'Awareness of Being begins with living in the present, with ourselves and in relation to what is outside. Recognizing interconnection does not erase differences or personal boundaries.',
+        practiceSteps: ['See: what is happening with me and in my relationship with the outside world? Without interpreting: simply observe and listen.', 'Notice: what is happening in me—in my body, thoughts, and emotions?', 'Discern and relate: what I know, what I see, and what I may be interpreting.', 'Choose: how to act accordingly while respecting each person’s boundaries.', 'Review: what do I learn after acting?'],
+        practiceNote: 'This is a flexible guide that supports and encourages your own inquiry and discovery—not a rule. In urgent situations, safety comes first.',
+        questionnaireTitle: 'Guide the conversation', questionnaireNote: 'A reflection questionnaire, not a diagnostic tool. You can skip any question; you do not need to include names or identifying details. Your answers stay on this page unless you choose to share them with the AI.',
+        labels: ['1. What would you like to explore?', '2. What are you looking for in this conversation?', '3. How do you prefer to talk?', '4. Is there any context you would like to add? (optional)', '5. Is there anything you would like Kumarrui to respect or avoid? (optional)'],
+        topics: ['Spirituality and meaning', 'Awareness of Being and union with the whole', 'Meaning and purpose in life', 'God and different ideas of the divine', 'Reincarnation and continuity of Being', 'Death, loss, and what may transcend the ego', 'Ego, identity, and what goes beyond the self', 'Presence and living in the present moment', 'Spiritual traditions and their perspectives', 'Meditation and direct experience', 'Emotions, thoughts, and self-knowledge', 'Relationships and ways of acting', 'Another topic'],
+        needs: ['Understand an experience better', 'Explore different interpretations', 'Investigate a question about spirituality or meaning', 'Explore Awareness of Being and union with the whole', 'Relate the body, thoughts, emotions, and spiritual experience', 'Understand a relationship or conflict', 'Find a practice to try in everyday life', 'Clarify what I feel, think, and can choose', 'Find a useful question', 'Consider practical options', 'Learn about sources and perspectives', 'Explore meditation and direct observation', 'Investigate the ego and identification with thoughts and emotions', 'Explore presence and living in the present moment', 'Reflect on death, loss, and grief', 'Explore questions about God, reincarnation, or continuity of Being', 'Work with anxiety, sadness, emptiness, or boredom', 'Understand a feeling of separation or not belonging', 'Prepare for a difficult conversation or choose how to act', 'Learn to listen to and understand another perspective', 'Find words for an experience that is hard to explain', 'Examine an idea, belief, or hypothesis with openness', 'Discover how to bring spiritual understanding into everyday life'],
+        styles: ['I, the person consulting Kumarrui, ask the questions', 'Kumarrui asks one question at a time', 'We take turns'],
+        contextPlaceholder: 'Share only what you feel comfortable writing…', boundariesPlaceholder: 'For example: a tradition, approach, or topic…', prepare: 'Show a starting point',
+        aiTitle: 'Talk with ESPIRITUALOGIA Kumarrui', languageLabel: 'Response language', aiQuestionLabel: 'What would you like to explore?', aiQuestionPlaceholder: 'Write a question or describe an experience…', send: 'Send', clear: 'Clear conversation',
+        guidedLabel: 'Guided reflection on a situation', guidedPlaceholder: 'Write a question or something you are trying to understand…', start: 'Start guided reflection', explore: 'Explore a question through observation', guidedNote: 'This exercise uses prepared questions and does not call the AI. What you write stays on this page and is not saved.', observationLabel: 'What observation or experience could help you explore this question?', observationPlaceholder: 'Describe something you could observe or try…', continue: 'Continue investigating', footer: 'A hypothesis is a starting point for inquiry, not an authority.'
+      },
+      fr: {
+        lang: 'fr', title: 'ESPIRITUALOGIA Kumarrui — explorer en autonomie',
+        mark: 'Un espace pour enquêter et découvrir', intro: 'Pars de ton expérience. Pose des questions, observe et explore des hypothèses, sans remettre ton autonomie à une réponse toute faite.', you: 'Toi', startingTemplate: 'Point de départ : explorer {topic}, en cherchant à {need}. Préférence de dialogue : {style}. Tu peux changer de direction quand tu veux.',
+        practiceTitle: 'Un guide bref pour le quotidien', practiceIntro: 'La conscience de l’Être commence par vivre dans le présent, avec soi-même et en relation avec l’extérieur. Reconnaître l’interconnexion n’efface ni les différences ni les limites personnelles.',
+        practiceSteps: ['Voir : que se passe-t-il en moi et dans ma relation avec l’extérieur ? Sans interpréter : simplement observer et écouter.', 'Remarquer : que se passe-t-il en moi — dans le corps, les pensées et les émotions ?', 'Discerner et relier : ce que je sais, ce que je vois et ce que je peux être en train d’interpréter.', 'Choisir : comment agir en conséquence, dans le respect des limites de chacun.', 'Revoir : qu’est-ce que j’apprends après avoir agi ?'],
+        practiceNote: 'C’est une orientation souple qui guide et encourage ta propre enquête et découverte — pas une règle. En cas d’urgence, la sécurité passe d’abord.',
+        questionnaireTitle: 'Orienter la conversation', questionnaireNote: 'Questionnaire de réflexion, pas de diagnostic. Tu peux passer toute question ; tu n’as pas besoin d’inclure de noms ni de détails permettant de t’identifier. Tes réponses restent sur cette page jusqu’à ce que tu choisisses de les partager avec l’IA.',
+        labels: ['1. Qu’aimerais-tu explorer ?', '2. Que recherches-tu dans cette conversation ?', '3. Comment préfères-tu échanger ?', '4. Souhaites-tu ajouter un contexte ? (facultatif)', '5. Y a-t-il quelque chose que tu préfères que Kumarrui respecte ou évite ? (facultatif)'],
+        topics: ['Spiritualité et sens', 'Conscience de l’Être et union avec le Tout', 'Sens de la vie et dessein', 'Dieu et différentes conceptions du divin', 'Réincarnation et continuité de l’Être', 'Mort, perte et ce qui peut transcender l’ego', 'Ego, identité et ce qui dépasse le moi', 'Présence et vie dans l’instant présent', 'Traditions spirituelles et leurs points de vue', 'Méditation et expérience directe', 'Émotions, pensées et connaissance de soi', 'Relations et façons d’agir', 'Autre sujet'],
+        needs: ['Mieux comprendre une expérience', 'Explorer différentes interprétations', 'Enquêter sur une question de spiritualité ou de sens', 'Explorer la conscience de l’Être et l’union avec le Tout', 'Relier corps, pensées, émotions et expérience spirituelle', 'Comprendre une relation ou un conflit', 'Trouver une pratique à essayer au quotidien', 'Clarifier ce que je ressens, pense et peux choisir', 'Trouver une question utile', 'Réfléchir à des options pratiques', 'Découvrir des sources et des perspectives', 'Explorer la méditation et l’observation directe', 'Enquêter sur l’ego et l’identification aux pensées et émotions', 'Explorer la présence et la vie dans l’instant présent', 'Réfléchir à la mort, la perte et le deuil', 'Explorer des questions sur Dieu, la réincarnation ou la continuité de l’Être', 'Faire face à l’anxiété, la tristesse, le vide ou l’ennui', 'Comprendre le sentiment de séparation ou de ne pas appartenir', 'Préparer une conversation difficile ou choisir comment agir', 'Apprendre à écouter et comprendre un autre point de vue', 'Trouver des mots pour une expérience difficile à expliquer', 'Examiner une idée, croyance ou hypothèse avec ouverture', 'Découvrir comment vivre une compréhension spirituelle au quotidien'],
+        styles: ['Moi, la personne qui consulte Kumarrui, je pose les questions', 'Kumarrui pose une question à la fois', 'Nous alternons'],
+        contextPlaceholder: 'Partage seulement ce que tu te sens à l’aise d’écrire…', boundariesPlaceholder: 'Par exemple : une tradition, une approche ou un sujet…', prepare: 'Voir un point de départ',
+        aiTitle: 'Dialoguer avec ESPIRITUALOGIA Kumarrui', languageLabel: 'Langue de la réponse', aiQuestionLabel: 'Qu’aimerais-tu explorer ?', aiQuestionPlaceholder: 'Écris une question ou décris une expérience…', send: 'Envoyer', clear: 'Effacer la conversation',
+        guidedLabel: 'Réflexion guidée sur une situation', guidedPlaceholder: 'Écris une question ou quelque chose que tu essaies de comprendre…', start: 'Commencer la réflexion guidée', explore: 'Explorer une question par l’observation', guidedNote: 'Cet exercice utilise des questions préparées et ne fait pas appel à l’IA. Ce que tu écris reste sur cette page et n’est pas enregistré.', observationLabel: 'Quelle observation ou expérience pourrait t’aider à explorer cette question ?', observationPlaceholder: 'Décris quelque chose que tu pourrais observer ou essayer…', continue: 'Continuer l’enquête', footer: 'Une hypothèse est un début d’enquête, pas une autorité.'
+      }
+    };
+    const extendedLanguageCopy = {
+      pt: {
+        workingTitle: 'ESPIRITUALOGIA em exploração', working: [
+          '<strong>ESPIRITUALOGIA:</strong> síntese em construção entre espiritualidade, psicologia transpessoal e vida quotidiana, com a Consciência de Ser no centro — uma orientação para explorar a experiência com mais consciência, discernimento e autonomia.',
+          '<strong>Limite das palavras:</strong> nenhuma palavra, por si só, consegue definir perfeitamente aquilo que somos ou vivemos nos planos físico, psicológico e espiritual. A palavra pode orientar a investigação; a experiência continua aberta à observação.',
+          '<strong>Exemplo de tema — meditação:</strong> observar o que acontece dentro e fora, e a relação entre ambos. Numa resposta inesperada, reparar na emoção, no impulso de responder e na perspetiva da outra pessoa — para discernir como agir. Esta sequência é um ponto de partida, não uma definição final.',
+          '<strong>Dimensão espiritual em exploração:</strong> Patañjali, sábio hindu associado à tradição do Yoga, descreve nos Yoga Sūtras um caminho em que o observador deixa de se confundir com as flutuações da mente. A psicologia transpessoal estuda experiências que vão além das noções habituais do Eu. A Kumarrui explora uma síntese e união entre estas perspetivas e a experiência na vida quotidiana. <a href="https://yogastudies.org/text-section/yoga-sutra/">Yoga Sūtra</a> · <a href="https://digitalcommons.ciis.edu/ijts-transpersonalstudies/aimsandscope.html">Psicologia transpessoal</a>',
+          '<strong>Como a Kumarrui dialoga:</strong> apresenta um raciocínio com fundamento, distingue observação, interpretação e evidência, reconhece limites e faz perguntas apenas quando ajudam a investigação. Quando a pessoa regressa, procura dar continuidade ao diálogo e às descobertas, deixando espaço para as rever.',
+          '<strong>Roteiro:</strong> experiência observada → interpretação possível → conclusão e fundamento. Cada passo pode ser revisto.',
+          '<strong>Core: ESPIRITUALOGIA — CONSCIÊNCIA DE SER</strong> — autonomia; experiência direta; investigação com lógica; linguagem adaptável; hipóteses sem autoridade; privacidade e segurança.',
+          '<strong>Consciência de Ser:</strong> a presença intrínseca que se reconhece através da perceção e da experiência direta.',
+          '<strong>Significado espiritual:</strong> na Kumarrui, espiritualidade significa explorar o que vai além do eu — mente e emoções — e tudo o que pode ser investigado em Consciência de Ser: a consciência de união com o todo. Esta exploração parte da experiência direta e mantém abertura ao discernimento.',
+          '<strong>Fundamento espiritual da Kumarrui:</strong> nada está realmente separado; tudo está interligado, mesmo quando não temos consciência dessa interligação. A sensação de separação é entendida como ilusória e associada à identificação com o ego e à falta de consciência da união com o Ser.'
+        ],
+        share: ' Incluir estas escolhas e o contexto na conversa com a IA. Só serão enviados quando carregares em “Enviar”.',
+        rememberLabel: 'Guardar esta conversa neste dispositivo',
+        rememberNote: 'Por privacidade, a conversa só fica guardada se ativares esta opção. Fica neste navegador e pode ser vista por quem usar este perfil.',
+        questionnaireDisclaimer: 'O protótipo não guarda estas respostas. A Kumarrui não é um serviço de diagnóstico nem de apoio psicológico profissional.',
+        privacy: [
+          'Quando carregas em “Enviar”, a mensagem e o histórico desta sessão são enviados à API de IA. Se também marcares a opção acima, as tuas escolhas e o contexto do questionário serão enviados para orientar a resposta. Evita nomes e dados que te identifiquem.',
+          'O servidor do protótipo não guarda o histórico. “Limpar conversa” limpa apenas o histórico desta página; não apaga dados já enviados à API. Embora o protótipo peça à API para não guardar o estado da resposta, registos de prevenção de abuso podem conter conteúdo por até 30 dias, por defeito. <a href="https://developers.openai.com/api/docs/guides/your-data" target="_blank" rel="noopener noreferrer">Consulta os controlos de dados da API OpenAI</a>.'
+        ],
+        status: { empty: 'Escreve primeiro o que gostarias de explorar.', waiting: 'A preparar uma resposta…', done: 'A conversa continua nesta página.', restored: 'A conversa guardada neste dispositivo foi retomada.', cleared: 'O histórico desta conversa foi limpo.', fail: 'Não foi possível ligar à IA.' },
+        guided: {
+          missing: 'Começa por escrever o que gostarias de compreender. Podes mudar a pergunta enquanto investigas.', hint: 'Uma primeira pista: observa o que acontece e mantém espaço para outras explicações.',
+          prompts: ['Pensa numa situação concreta. O que aconteceu, descrito apenas pelo que observaste, sem atribuir intenções por enquanto?', 'Ao viveres essa situação, o que notaste no corpo, nos pensamentos e nas emoções, antes de agir?', 'O que sabes diretamente e o que estás a interpretar? Como se influenciam as palavras e ações de cada um? Que outra perspetiva podes considerar, sem presumir que sabes o que a outra pessoa pensa?', 'Que ação possível reconhece esta relação e respeita a tua segurança, autonomia e os limites de cada um? Podes também decidir esperar ou pedir clarificação.', 'Depois de agir — ou de escolher não agir ainda — o que poderás observar para perceber o efeito da tua escolha e rever a hipótese inicial?'],
+          labels: ['O que aconteceu?', 'O que notaste em ti?', 'Que interpretações surgiram?', 'Que resposta podes escolher?', 'O que poderás rever depois?', 'A tua resposta'],
+          buttons: ['Continuar reflexão', 'Nova conversa'], missingAnswer: 'Escreve uma resposta, ou muda a pergunta para algo que prefiras explorar.',
+          synthesis: ['Síntese provisória da tua exploração:', 'Situação:', 'O que notaste em ti:', 'Interpretações e ligações consideradas:', 'Resposta escolhida:', 'O que queres rever:', 'Revê ou corrige esta síntese se não representar bem a tua experiência.'],
+          close: 'A conclusão continua provisória. Podes mantê-la, revê-la ou deixá-la em aberto.',
+          observation: ['O que observaste apoia a tua hipótese, aponta noutra direção, ou deixa a pergunta em aberto?', 'Regista primeiro uma observação ou experiência, mesmo que seja pequena.']
+        }
+      },
+      es: {
+        workingTitle: 'ESPIRITUALOGIA en exploración', working: [
+          '<strong>ESPIRITUALOGIA:</strong> síntesis en construcción entre espiritualidad, psicología transpersonal y vida cotidiana, con la Conciencia del Ser en el centro: una orientación para explorar la experiencia con más conciencia, discernimiento y autonomía.',
+          '<strong>El límite de las palabras:</strong> ninguna palabra, por sí sola, puede definir perfectamente lo que somos o vivimos en los planos físico, psicológico y espiritual. La palabra puede orientar la investigación; la experiencia permanece abierta a la observación.',
+          '<strong>Ejemplo de tema — meditación:</strong> observar lo que sucede dentro y fuera, y la relación entre ambos. Ante una respuesta inesperada, notar la emoción, el impulso de responder y la perspectiva de la otra persona para discernir cómo actuar. Esta secuencia es un punto de partida, no una definición final.',
+          '<strong>Dimensión espiritual en exploración:</strong> Patañjali, sabio hindú asociado a la tradición del yoga, describe en los Yoga Sūtras un camino en el que el observador deja de confundirse con las fluctuaciones de la mente. La psicología transpersonal estudia experiencias que van más allá de las nociones habituales del yo. Kumarrui explora una síntesis y unión entre estas perspectivas y la experiencia en la vida cotidiana. <a href="https://yogastudies.org/text-section/yoga-sutra/">Yoga Sūtra</a> · <a href="https://digitalcommons.ciis.edu/ijts-transpersonalstudies/aimsandscope.html">Psicología transpersonal</a>',
+          '<strong>Cómo dialoga Kumarrui:</strong> presenta un razonamiento fundamentado, distingue observación, interpretación y evidencia, reconoce límites y pregunta solo cuando ayuda a investigar. Cuando la persona vuelve, procura dar continuidad al diálogo y a los descubrimientos, dejando espacio para revisarlos.',
+          '<strong>Recorrido:</strong> experiencia observada → posible interpretación → conclusión y fundamento. Cada paso se puede revisar.',
+          '<strong>Core: ESPIRITUALOGIA — CONCIENCIA DEL SER</strong> — autonomía; experiencia directa; investigación lógica; lenguaje adaptable; hipótesis sin autoridad; privacidad y seguridad.',
+          '<strong>Conciencia del Ser:</strong> la presencia intrínseca que se reconoce a través de la percepción y la experiencia directa.',
+          '<strong>Significado espiritual:</strong> en Kumarrui, la espiritualidad significa explorar lo que va más allá del yo —mente y emociones— y todo lo que puede investigarse en la Conciencia del Ser: la conciencia de unión con el todo. Esta exploración parte de la experiencia directa y permanece abierta al discernimiento.',
+          '<strong>Fundamento espiritual de Kumarrui:</strong> nada está realmente separado; todo está interconectado, aunque no siempre seamos conscientes de ello. El sentimiento de separación se entiende como ilusorio y asociado a la identificación con el ego y a la falta de conciencia de la unión con el Ser.'
+        ],
+        share: ' Incluir estas elecciones y el contexto en la conversación con la IA. Solo se enviarán cuando pulses «Enviar».',
+        rememberLabel: 'Guardar esta conversación en este dispositivo',
+        rememberNote: 'Por privacidad, la conversación solo se guarda si activas esta opción. Permanece en este navegador y puede verla quien use este perfil.',
+        questionnaireDisclaimer: 'El prototipo no guarda estas respuestas. Kumarrui no es un servicio de diagnóstico ni de apoyo psicológico profesional.',
+        privacy: [
+          'Al pulsar «Enviar», el mensaje y el historial de esta sesión se envían a la API de IA. Si también marcas la opción anterior, tus elecciones y el contexto del cuestionario se enviarán para orientar la respuesta. Evita nombres y datos que te identifiquen.',
+          'El servidor del prototipo no guarda el historial. «Borrar conversación» solo borra el historial de esta página; no elimina datos ya enviados a la API. Aunque el prototipo pide a la API que no guarde el estado de la respuesta, los registros para prevenir abusos pueden contener contenido durante un máximo de 30 días, por defecto. <a href="https://developers.openai.com/api/docs/guides/your-data" target="_blank" rel="noopener noreferrer">Consulta los controles de datos de la API de OpenAI</a>.'
+        ],
+        status: { empty: 'Escribe primero lo que te gustaría explorar.', waiting: 'Preparando una respuesta…', done: 'La conversación continúa en esta página.', restored: 'Se retomó la conversación guardada en este dispositivo.', cleared: 'Se borró el historial de esta conversación.', fail: 'No se pudo conectar con la IA.' },
+        guided: {
+          missing: 'Empieza por escribir lo que te gustaría comprender. Puedes cambiar la pregunta mientras investigas.', hint: 'Una primera pista: observa lo que ocurre y deja espacio para otras explicaciones.',
+          prompts: ['Piensa en una situación concreta. ¿Qué ocurrió, descrito solo desde lo que observaste, sin atribuir intenciones por ahora?', 'Al vivir esa situación, ¿qué notaste en el cuerpo, los pensamientos y las emociones antes de actuar?', '¿Qué sabes directamente y qué estás interpretando? ¿Cómo se influyen las palabras y acciones de cada uno? ¿Qué otra perspectiva puedes considerar sin dar por hecho que sabes lo que piensa la otra persona?', '¿Qué acción posible reconoce esta relación y respeta tu seguridad, autonomía y los límites de cada persona? También puedes esperar o pedir una aclaración.', 'Después de actuar —o de elegir no actuar todavía—, ¿qué podrías observar para comprender el efecto de tu elección y revisar la hipótesis inicial?'],
+          labels: ['¿Qué ocurrió?', '¿Qué notaste en ti?', '¿Qué interpretaciones surgieron?', '¿Qué respuesta puedes elegir?', '¿Qué podrás revisar después?', 'Tu respuesta'],
+          buttons: ['Continuar reflexión', 'Nueva conversación'], missingAnswer: 'Escribe una respuesta o cambia la pregunta por algo que prefieras explorar.',
+          synthesis: ['Síntesis provisional de tu exploración:', 'Situación:', 'Lo que notaste en ti:', 'Interpretaciones y conexiones consideradas:', 'Respuesta elegida:', 'Lo que quieres revisar:', 'Revisa o corrige esta síntesis si no representa bien tu experiencia.'],
+          close: 'La conclusión sigue siendo provisional. Puedes mantenerla, revisarla o dejarla abierta.',
+          observation: ['¿Lo que observaste apoya tu hipótesis, apunta en otra dirección o deja la pregunta abierta?', 'Anota primero una observación o experiencia, aunque sea pequeña.']
+        }
+      },
+      en: {
+        workingTitle: 'ESPIRITUALOGIA in exploration', working: [
+          '<strong>ESPIRITUALOGIA:</strong> an evolving synthesis of spirituality, transpersonal psychology, and everyday life, centered on Awareness of Being—a guide to exploring experience with greater awareness, discernment, and autonomy.',
+          '<strong>The limits of words:</strong> no word on its own can perfectly define what we are or experience on the physical, psychological, and spiritual planes. Words can guide inquiry; experience remains open to observation.',
+          '<strong>Example topic — meditation:</strong> observe what happens within and outside, and the relationship between them. When someone responds unexpectedly, notice the emotion, the urge to respond, and the other person’s perspective to discern how to act. This sequence is a starting point, not a final definition.',
+          '<strong>Spiritual dimension under exploration:</strong> Patañjali, a Hindu sage associated with the Yoga tradition, describes in the Yoga Sūtras a path in which the observer no longer confuses itself with the fluctuations of the mind. Transpersonal psychology studies experiences that go beyond familiar ideas of the self. Kumarrui explores a synthesis and union of these perspectives through everyday experience. <a href="https://yogastudies.org/text-section/yoga-sutra/">Yoga Sūtra</a> · <a href="https://digitalcommons.ciis.edu/ijts-transpersonalstudies/aimsandscope.html">Transpersonal psychology</a>',
+          '<strong>How Kumarrui responds:</strong> it offers reasoned thinking, distinguishes observation, interpretation, and evidence, acknowledges limits, and asks questions only when they help inquiry. When someone returns, it seeks to continue the dialogue and discoveries while leaving room to revise them.',
+          '<strong>Path:</strong> observed experience → possible interpretation → conclusion and basis. Each step can be reviewed.',
+          '<strong>Core: ESPIRITUALOGIA — AWARENESS OF BEING</strong> — autonomy; direct experience; logical inquiry; adaptable language; hypotheses without authority; privacy and safety.',
+          '<strong>Awareness of Being:</strong> the intrinsic presence recognized through direct perception and experience.',
+          '<strong>Spiritual meaning:</strong> in Kumarrui, spirituality means exploring what goes beyond the self—mind and emotions—and whatever can be investigated in Awareness of Being: awareness of union with the whole. This exploration begins with direct experience and remains open to discernment.',
+          '<strong>Kumarrui’s spiritual foundation:</strong> nothing is truly separate; everything is interconnected, even when we are not aware of that interconnection. The feeling of separation is understood as illusory and associated with identification with the ego and a lack of awareness of union with Being.'
+        ],
+        share: ' Include these choices and context in the conversation with the AI. They are sent only when you click “Send”.',
+        rememberLabel: 'Save this conversation on this device',
+        rememberNote: 'For privacy, the conversation is saved only if you turn this on. It stays in this browser and may be seen by anyone using this profile.',
+        questionnaireDisclaimer: 'This prototype does not save these answers. Kumarrui is not a diagnostic or professional psychological support service.',
+        privacy: [
+          'When you click “Send”, your message and this session’s history are sent to the AI API. If you also select the option above, your choices and questionnaire context are sent to guide the response. Avoid names and identifying details.',
+          'The prototype server does not save chat history. “Clear conversation” clears only this page’s history; it does not erase data already sent to the API. Although the prototype asks the API not to store response state, abuse-monitoring logs may contain content for up to 30 days by default. <a href="https://developers.openai.com/api/docs/guides/your-data" target="_blank" rel="noopener noreferrer">See OpenAI API data controls</a>.'
+        ],
+        status: { empty: 'Write what you would like to explore first.', waiting: 'Preparing a response…', done: 'The conversation continues on this page.', restored: 'The conversation saved on this device has been restored.', cleared: 'This conversation’s history has been cleared.', fail: 'Could not connect to the AI.' },
+        guided: {
+          missing: 'Start by writing what you would like to understand. You can change the question as you investigate.', hint: 'A first clue: observe what happens and leave room for other explanations.',
+          prompts: ['Think of a specific situation. What happened, described only from what you observed, without attributing intentions for now?', 'As you experienced that situation, what did you notice in your body, thoughts, and emotions before acting?', 'What do you know directly, and what are you interpreting? How do each person’s words and actions influence one another? What other perspective could you consider without assuming you know what the other person thinks?', 'What possible action acknowledges this relationship and respects your safety, autonomy, and each person’s boundaries? You can also wait or ask for clarification.', 'After acting—or choosing not to act yet—what could you observe to understand the effect of your choice and revisit your initial hypothesis?'],
+          labels: ['What happened?', 'What did you notice in yourself?', 'What interpretations came up?', 'What response can you choose?', 'What could you review later?', 'Your response'],
+          buttons: ['Continue reflection', 'New conversation'], missingAnswer: 'Write an answer, or change the question to something you would rather explore.',
+          synthesis: ['Provisional summary of your exploration:', 'Situation:', 'What you noticed in yourself:', 'Interpretations and connections considered:', 'Chosen response:', 'What you want to review:', 'Review or correct this summary if it does not reflect your experience.'],
+          close: 'The conclusion remains provisional. You can keep it, revise it, or leave it open.',
+          observation: ['Does what you observed support your hypothesis, point in another direction, or leave the question open?', 'First, note an observation or experience, even a small one.']
+        }
+      },
+      fr: {
+        workingTitle: 'ESPIRITUALOGIA en exploration', working: [
+          '<strong>ESPIRITUALOGIA :</strong> une synthèse en construction entre spiritualité, psychologie transpersonnelle et vie quotidienne, centrée sur la conscience de l’Être — une orientation pour explorer l’expérience avec plus de conscience, de discernement et d’autonomie.',
+          '<strong>La limite des mots :</strong> aucun mot, à lui seul, ne peut définir parfaitement ce que nous sommes ou vivons sur les plans physique, psychologique et spirituel. Le mot peut orienter l’enquête ; l’expérience reste ouverte à l’observation.',
+          '<strong>Exemple de thème — méditation :</strong> observer ce qui se passe à l’intérieur et à l’extérieur, ainsi que leur relation. Face à une réponse inattendue, remarquer l’émotion, l’impulsion de répondre et le point de vue de l’autre afin de discerner comment agir. Cette séquence est un point de départ, pas une définition finale.',
+          '<strong>Dimension spirituelle explorée :</strong> Patañjali, sage hindou associé à la tradition du yoga, décrit dans les Yoga Sūtras un chemin où l’observateur cesse de se confondre avec les fluctuations du mental. La psychologie transpersonnelle étudie des expériences qui dépassent les conceptions habituelles du moi. Kumarrui explore une synthèse et une union de ces perspectives à travers l’expérience quotidienne. <a href="https://yogastudies.org/text-section/yoga-sutra/">Yoga Sūtra</a> · <a href="https://digitalcommons.ciis.edu/ijts-transpersonalstudies/aimsandscope.html">Psychologie transpersonnelle</a>',
+          '<strong>Comment Kumarrui dialogue :</strong> elle présente un raisonnement fondé, distingue observation, interprétation et preuve, reconnaît ses limites et pose des questions uniquement si elles aident l’enquête. Quand la personne revient, elle cherche à poursuivre le dialogue et les découvertes, tout en laissant la possibilité de les revoir.',
+          '<strong>Parcours :</strong> expérience observée → interprétation possible → conclusion et fondement. Chaque étape peut être revue.',
+          '<strong>Core : ESPIRITUALOGIA — CONSCIENCE DE L’ÊTRE</strong> — autonomie ; expérience directe ; enquête logique ; langage adaptable ; hypothèses sans autorité ; confidentialité et sécurité.',
+          '<strong>Conscience de l’Être :</strong> la présence intrinsèque reconnue par la perception et l’expérience directes.',
+          '<strong>Sens spirituel :</strong> dans Kumarrui, la spiritualité consiste à explorer ce qui dépasse le moi — mental et émotions — et tout ce qui peut être étudié dans la conscience de l’Être : la conscience de l’union avec le Tout. Cette exploration part de l’expérience directe et reste ouverte au discernement.',
+          '<strong>Fondement spirituel de Kumarrui :</strong> rien n’est réellement séparé ; tout est interconnecté, même lorsque nous n’en avons pas conscience. Le sentiment de séparation est compris comme illusoire et associé à l’identification à l’ego et au manque de conscience de l’union avec l’Être.'
+        ],
+        share: ' Inclure ces choix et ce contexte dans la conversation avec l’IA. Ils ne seront envoyés qu’en cliquant sur « Envoyer ».',
+        rememberLabel: 'Enregistrer cette conversation sur cet appareil',
+        rememberNote: 'Par confidentialité, la conversation n’est enregistrée que si tu actives cette option. Elle reste dans ce navigateur et peut être vue par toute personne utilisant ce profil.',
+        questionnaireDisclaimer: 'Ce prototype n’enregistre pas ces réponses. Kumarrui n’est ni un service de diagnostic ni un service de soutien psychologique professionnel.',
+        privacy: [
+          'Lorsque tu cliques sur « Envoyer », ton message et l’historique de cette session sont transmis à l’API d’IA. Si tu coches aussi l’option ci-dessus, tes choix et le contexte du questionnaire seront transmis pour orienter la réponse. Évite les noms et les données permettant de t’identifier.',
+          'Le serveur du prototype n’enregistre pas l’historique. « Effacer la conversation » efface uniquement l’historique de cette page ; cela ne supprime pas les données déjà envoyées à l’API. Bien que le prototype demande à l’API de ne pas conserver l’état de la réponse, les journaux de prévention des abus peuvent contenir du contenu jusqu’à 30 jours par défaut. <a href="https://developers.openai.com/api/docs/guides/your-data" target="_blank" rel="noopener noreferrer">Consulte les contrôles des données de l’API OpenAI</a>.'
+        ],
+        status: { empty: 'Écris d’abord ce que tu aimerais explorer.', waiting: 'Préparation d’une réponse…', done: 'La conversation continue sur cette page.', restored: 'La conversation enregistrée sur cet appareil a été restaurée.', cleared: 'L’historique de cette conversation a été effacé.', fail: 'Impossible de se connecter à l’IA.' },
+        guided: {
+          missing: 'Commence par écrire ce que tu aimerais comprendre. Tu peux modifier la question pendant l’enquête.', hint: 'Un premier indice : observe ce qui se passe et laisse de la place à d’autres explications.',
+          prompts: ['Pense à une situation précise. Que s’est-il passé, en décrivant seulement ce que tu as observé, sans attribuer d’intentions pour l’instant ?', 'En vivant cette situation, qu’as-tu remarqué dans ton corps, tes pensées et tes émotions avant d’agir ?', 'Que sais-tu directement et qu’interprètes-tu ? Comment les paroles et les actes de chacun s’influencent-ils ? Quel autre point de vue peux-tu envisager sans supposer savoir ce que l’autre pense ?', 'Quelle action possible reconnaît cette relation et respecte ta sécurité, ton autonomie et les limites de chacun ? Tu peux aussi attendre ou demander une clarification.', 'Après avoir agi — ou choisi de ne pas agir tout de suite — qu’est-ce que tu pourrais observer pour comprendre l’effet de ton choix et revoir ton hypothèse initiale ?'],
+          labels: ['Que s’est-il passé ?', 'Qu’as-tu remarqué en toi ?', 'Quelles interprétations sont apparues ?', 'Quelle réponse peux-tu choisir ?', 'Que pourras-tu revoir ensuite ?', 'Ta réponse'],
+          buttons: ['Continuer la réflexion', 'Nouvelle conversation'], missingAnswer: 'Écris une réponse ou change de question pour explorer quelque chose que tu préfères.',
+          synthesis: ['Synthèse provisoire de ton exploration :', 'Situation :', 'Ce que tu as remarqué en toi :', 'Interprétations et liens envisagés :', 'Réponse choisie :', 'Ce que tu souhaites revoir :', 'Revois ou corrige cette synthèse si elle ne représente pas bien ton expérience.'],
+          close: 'La conclusion reste provisoire. Tu peux la garder, la revoir ou la laisser ouverte.',
+          observation: ['Ce que tu as observé soutient-il ton hypothèse, indique-t-il une autre direction ou laisse-t-il la question ouverte ?', 'Note d’abord une observation ou une expérience, même petite.']
+        }
+      }
+    };
+    const coreConceptCopy = {
+      pt: {
+        title: 'Conceitos centrais em exploração', note: 'Formulações provisórias para orientar a investigação, abertas à experiência e à revisão.',
+        terms: ['Consciência de Ser', 'Ego e identificação', 'Presença, observação e discernimento', 'União e interligação', 'Aplicação na vida quotidiana'],
+        meanings: [
+          'A presença intrínseca que se reconhece através da perceção e da experiência direta.',
+          'O ego reúne identidade pessoal, pensamentos, emoções e formas de defesa. Não é algo mau em si. A identificação exclusiva com ele pode alimentar reações automáticas e a sensação de separação; observá-lo ajuda a discernir e escolher como agir.',
+          'Presença é estar atento ao que se vive agora, por dentro e na relação com o exterior. Observar é reparar antes de concluir. Discernir é distinguir o que foi observado do que é interpretação ou hipótese, abrindo espaço para escolher como agir.',
+          'Na visão espiritual da Kumarrui, nada existe totalmente separado: tudo está interligado, mesmo quando não temos consciência disso. Sentir união não apaga diferenças nem limites; convida a reconhecer as relações entre nós, os outros e o mundo.',
+          'A Espiritualogia Kumarrui é uma orientação flexível, não um conjunto de regras. Ajuda a relacionar a experiência interior com o exterior, observar o que acontece, discernir possibilidades e escolher uma ação consciente, respeitando a autonomia e os limites de cada pessoa.'
+        ]
+      },
+      es: {
+        title: 'Conceptos centrales en exploración', note: 'Formulaciones provisionales para orientar la investigación, abiertas a la experiencia y a la revisión.',
+        terms: ['Conciencia del Ser', 'Ego e identificación', 'Presencia, observación y discernimiento', 'Unión e interconexión', 'Aplicación en la vida cotidiana'],
+        meanings: [
+          'La presencia intrínseca que se reconoce a través de la percepción y la experiencia directa.',
+          'El ego reúne la identidad personal, los pensamientos, las emociones y las formas de defensa. No es algo malo en sí. La identificación exclusiva con él puede alimentar reacciones automáticas y la sensación de separación; observarlo ayuda a discernir y elegir cómo actuar.',
+          'La presencia consiste en prestar atención a lo que se vive ahora, por dentro y en relación con el exterior. Observar es notar antes de concluir. Discernir es distinguir lo observado de la interpretación o la hipótesis, dejando espacio para elegir cómo actuar.',
+          'En la visión espiritual de Kumarrui, nada existe totalmente separado: todo está interconectado, aunque no seamos conscientes de ello. Sentir unión no borra las diferencias ni los límites; invita a reconocer las relaciones entre nosotros, los demás y el mundo.',
+          'La Espiritualogia Kumarrui es una orientación flexible, no un conjunto de reglas. Ayuda a relacionar la experiencia interior con el exterior, observar lo que ocurre, discernir posibilidades y elegir una acción consciente, respetando la autonomía y los límites de cada persona.'
+        ]
+      },
+      en: {
+        title: 'Core concepts under exploration', note: 'Provisional formulations to guide inquiry, open to experience and revision.',
+        terms: ['Awareness of Being', 'Ego and identification', 'Presence, observation, and discernment', 'Union and interconnection', 'Everyday application'],
+        meanings: [
+          'The intrinsic presence recognized through direct perception and experience.',
+          'The ego brings together personal identity, thoughts, emotions, and forms of defense. It is not bad in itself. Exclusive identification with it may feed automatic reactions and a feeling of separation; observing it helps with discernment and choice.',
+          'Presence means attending to what is being lived now, inwardly and in relation to what is outside. To observe is to notice before concluding. To discern is to distinguish what was observed from interpretation or hypothesis, making room to choose how to act.',
+          'In Kumarrui’s spiritual view, nothing exists in total separation: everything is interconnected, even when we are unaware of it. Feeling union does not erase differences or boundaries; it invites us to recognize the relationships between ourselves, others, and the world.',
+          'ESPIRITUALOGIA Kumarrui is a flexible guide, not a set of rules. It helps relate inner experience to the outside world, observe what is happening, discern possibilities, and choose a conscious action while respecting each person’s autonomy and boundaries.'
+        ]
+      },
+      fr: {
+        title: 'Concepts fondamentaux en exploration', note: 'Formulations provisoires pour guider l’enquête, ouvertes à l’expérience et à la révision.',
+        terms: ['Conscience de l’Être', 'Ego et identification', 'Présence, observation et discernement', 'Union et interconnexion', 'Application au quotidien'],
+        meanings: [
+          'La présence intrinsèque que l’on reconnaît par la perception et l’expérience directes.',
+          'L’ego rassemble l’identité personnelle, les pensées, les émotions et les formes de défense. Il n’est pas mauvais en soi. L’identification exclusive à l’ego peut nourrir des réactions automatiques et un sentiment de séparation ; l’observer aide à discerner et à choisir comment agir.',
+          'La présence consiste à être attentif à ce qui est vécu maintenant, intérieurement et en relation avec l’extérieur. Observer, c’est remarquer avant de conclure. Discerner, c’est distinguer ce qui a été observé de l’interprétation ou de l’hypothèse, afin de pouvoir choisir comment agir.',
+          'Dans la vision spirituelle de Kumarrui, rien n’existe en séparation totale : tout est interconnecté, même si nous n’en avons pas conscience. Ressentir l’union n’efface ni les différences ni les limites ; cela invite à reconnaître les relations entre soi, les autres et le monde.',
+          'ESPIRITUALOGIA Kumarrui est une orientation souple, pas un ensemble de règles. Elle aide à relier l’expérience intérieure au monde extérieur, à observer ce qui se passe, à discerner les possibilités et à choisir une action consciente, dans le respect de l’autonomie et des limites de chacun.'
+        ]
+      }
+    };
+    function applyPageLanguage(language) {
+      const copy = pageLanguageCopy[language] || pageLanguageCopy.pt;
+      const extended = extendedLanguageCopy[language] || extendedLanguageCopy.pt;
+      document.documentElement.lang = copy.lang;
+      document.title = copy.title;
+      document.querySelector('.mark').textContent = copy.mark;
+      document.querySelector('.intro').textContent = copy.intro;
+      document.querySelector('.practice h2').textContent = copy.practiceTitle;
+      document.querySelector('.practice > p:first-of-type').textContent = copy.practiceIntro;
+      document.querySelectorAll('.practice li').forEach((item, index) => { item.textContent = copy.practiceSteps[index]; });
+      document.querySelector('.practice .note').textContent = copy.practiceNote;
+      document.querySelector('.working-note h2').textContent = extended.workingTitle;
+      document.querySelectorAll('.working-note p').forEach((item, index) => { item.innerHTML = extended.working[index]; });
+      const concepts = coreConceptCopy[language] || coreConceptCopy.pt;
+      document.querySelector('#concepts-title').textContent = concepts.title;
+      document.querySelector('#concepts-note').textContent = concepts.note;
+      document.querySelectorAll('.core-concepts dt').forEach((item, index) => { item.textContent = concepts.terms[index]; });
+      document.querySelectorAll('.core-concepts dd').forEach((item, index) => { item.textContent = concepts.meanings[index]; });
+      document.querySelector('.questionnaire h2').textContent = copy.questionnaireTitle;
+      document.querySelector('.questionnaire > p.note').textContent = copy.questionnaireNote;
+      document.querySelectorAll('.questionnaire label').forEach((label, index) => {
+        if (index < copy.labels.length) label.textContent = copy.labels[index];
+      });
+      document.querySelector('#use-orientation').parentElement.lastChild.textContent = extended.share;
+      document.querySelectorAll('.questionnaire p.note')[1].textContent = extended.questionnaireDisclaimer;
+      const aiNotes = document.querySelectorAll('section[aria-labelledby="ai-title"] p.note');
+      aiNotes[0].textContent = extended.privacy[0];
+      aiNotes[1].innerHTML = extended.privacy[1];
+      for (const [id, values] of [['topic', copy.topics], ['need', copy.needs], ['style', copy.styles]]) {
+        document.querySelectorAll(`#${id} option`).forEach((option, index) => { option.textContent = values[index]; });
+      }
+      document.querySelector('#context').placeholder = copy.contextPlaceholder;
+      document.querySelector('#boundaries').placeholder = copy.boundariesPlaceholder;
+      document.querySelector('#prepare').textContent = copy.prepare;
+      document.querySelector('#ai-title').textContent = copy.aiTitle;
+      document.querySelector('label[for="ai-language"]').textContent = copy.languageLabel;
+      document.querySelector('label[for="ai-question"]').textContent = copy.aiQuestionLabel;
+      document.querySelector('#ai-question').placeholder = copy.aiQuestionPlaceholder;
+      document.querySelector('label[for="remember-conversation"]').lastChild.textContent = ` ${extended.rememberLabel}`;
+      document.querySelector('#remember-note').textContent = extended.rememberNote;
+      document.querySelector('#ai-send').textContent = copy.send;
+      document.querySelector('#ai-clear').textContent = copy.clear;
+      document.querySelector('#prompt-label').textContent = copy.guidedLabel;
+      document.querySelector('#question').placeholder = copy.guidedPlaceholder;
+      document.querySelector('#ask').textContent = copy.start;
+      document.querySelector('#explore').textContent = copy.explore;
+      document.querySelector('#observation-step > label').textContent = copy.observationLabel;
+      document.querySelector('#observation').placeholder = copy.observationPlaceholder;
+      document.querySelector('#continue').textContent = copy.continue;
+      document.querySelector('footer').textContent = copy.footer;
+      aiStatus.textContent = '';
+    }
+    const getPageCopy = () => pageLanguageCopy[aiLanguage.value] || pageLanguageCopy.pt;
+    const getExtendedCopy = () => extendedLanguageCopy[aiLanguage.value] || extendedLanguageCopy.pt;
+    const getGuidedCopy = () => getExtendedCopy().guided;
+    const aiHistoryStorageKey = 'kumarrui-chat-history';
+    const rememberPreferenceKey = 'kumarrui-remember-chat';
+    const savedLanguage = localStorage.getItem('kumarrui-language');
+    if (savedLanguage && pageLanguageCopy[savedLanguage]) aiLanguage.value = savedLanguage;
+    aiLanguage.addEventListener('change', () => {
+      localStorage.setItem('kumarrui-language', aiLanguage.value);
+      applyPageLanguage(aiLanguage.value);
+    });
+    applyPageLanguage(aiLanguage.value);
+    let aiHistory = [];
+    if (localStorage.getItem(rememberPreferenceKey) === 'yes') {
+      rememberConversation.checked = true;
+      try {
+        const savedHistory = JSON.parse(localStorage.getItem(aiHistoryStorageKey) || '[]');
+        if (Array.isArray(savedHistory)) {
+          aiHistory = savedHistory.filter((item) =>
+            item && ['user', 'assistant'].includes(item.role) &&
+            typeof item.content === 'string' && item.content.length <= 20000
+          ).slice(-20);
+          aiHistory.forEach((item) => addAiMessage(item.role === 'user' ? 'user' : 'guide', item.content));
+          if (aiHistory.length) aiStatus.textContent = getExtendedCopy().status.restored;
+        }
+      } catch {
+        localStorage.removeItem(aiHistoryStorageKey);
+      }
+    }
+    function persistAiHistory() {
+      try {
+        if (rememberConversation.checked) {
+          localStorage.setItem(rememberPreferenceKey, 'yes');
+          localStorage.setItem(aiHistoryStorageKey, JSON.stringify(aiHistory));
+        } else {
+          localStorage.removeItem(rememberPreferenceKey);
+          localStorage.removeItem(aiHistoryStorageKey);
+        }
+      } catch {
+        aiStatus.textContent = getExtendedCopy().rememberNote;
+      }
+    }
+    rememberConversation.addEventListener('change', () => {
+      persistAiHistory();
+    });
+    let guidedStep = 0;
+    let guidedAnswers = [];
+    document.querySelector('#prepare').addEventListener('click', () => {
+      const topic = document.querySelector('#topic').value;
+      const need = document.querySelector('#need').value;
+      const style = document.querySelector('#style').value;
+      document.querySelector('#starting-point').textContent = getPageCopy().startingTemplate
+        .replace('{topic}', topic.toLowerCase())
+        .replace('{need}', need.toLowerCase())
+        .replace('{style}', style.toLowerCase());
+    });
+
+    function addMessage(kind, text) {
+      const message = document.createElement('p');
+      message.className = `message ${kind}`;
+      message.textContent = kind === 'user' ? `${getPageCopy().you}: ${text}` : `Kumarrui: ${text}`;
+      dialogue.append(message);
+    }
+
+    function addAiMessage(kind, text) {
+      const message = document.createElement('p');
+      message.className = `message ${kind}`;
+      message.textContent = kind === 'user' ? `${getPageCopy().you}: ${text}` : `ESPIRITUALOGIA Kumarrui: ${text}`;
+      aiDialogue.append(message);
+    }
+
+    function getOrientation() {
+      if (!useOrientation.checked) return null;
+      return {
+        topic: document.querySelector('#topic').value,
+        need: document.querySelector('#need').value,
+        style: document.querySelector('#style').value,
+        context: document.querySelector('#context').value.trim(),
+        boundaries: document.querySelector('#boundaries').value.trim()
+      };
+    }
+
+    aiSend.addEventListener('click', async () => {
+      const message = aiQuestion.value.trim();
+      if (!message) {
+        aiStatus.textContent = getExtendedCopy().status.empty;
+        aiQuestion.focus();
+        return;
+      }
+
+      aiHistory.push({ role: 'user', content: message });
+      persistAiHistory();
+      addAiMessage('user', message);
+      aiQuestion.value = '';
+      aiSend.disabled = true;
+      aiClear.disabled = true;
+      aiStatus.textContent = getExtendedCopy().status.waiting;
+
+      try {
+        const response = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ messages: aiHistory.slice(-20), orientation: getOrientation(), language: aiLanguage.value })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Não foi possível responder.');
+        aiHistory.push({ role: 'assistant', content: result.answer });
+        aiHistory = aiHistory.slice(-20);
+        persistAiHistory();
+        addAiMessage('guide', result.answer);
+        aiStatus.textContent = getExtendedCopy().status.done;
+      } catch (error) {
+        aiHistory.pop();
+        persistAiHistory();
+        aiStatus.textContent = error.message || getExtendedCopy().status.fail;
+      } finally {
+        aiSend.disabled = false;
+        aiClear.disabled = false;
+        aiQuestion.focus();
+      }
+    });
+
+    aiClear.addEventListener('click', () => {
+      aiHistory = [];
+      localStorage.removeItem(aiHistoryStorageKey);
+      aiDialogue.replaceChildren();
+      aiQuestion.value = '';
+      aiStatus.textContent = getExtendedCopy().status.cleared;
+      aiQuestion.focus();
+    });
+
+    document.querySelector('#explore').addEventListener('click', () => {
+      if (!field.value.trim()) {
+        reply.textContent = getGuidedCopy().missing;
+        observationStep.hidden = true;
+        return;
+      }
+      reply.textContent = getGuidedCopy().hint;
+      observationStep.hidden = false;
+      document.querySelector('#observation').focus();
+    });
+    askButton.addEventListener('click', () => {
+      observationStep.hidden = true;
+      reply.textContent = '';
+      if (guidedStep === 0 || guidedStep === 6) {
+        dialogue.replaceChildren();
+        guidedStep = 0;
+        guidedAnswers = [];
+        promptLabel.textContent = getGuidedCopy().labels[0];
+        field.placeholder = getPageCopy().guidedPlaceholder;
+        askButton.textContent = getGuidedCopy().buttons[0];
+        guidedStep = 1;
+        addMessage('guide', getGuidedCopy().prompts[0]);
+        field.value = '';
+        field.focus();
+        return;
+      }
+
+      const answer = field.value.trim();
+      if (!answer) {
+        reply.textContent = getGuidedCopy().missingAnswer;
+        field.focus();
+        return;
+      }
+      guidedAnswers.push(answer);
+      addMessage('user', answer);
+      field.value = '';
+      if (guidedStep === 1) {
+        promptLabel.textContent = getGuidedCopy().labels[1];
+        addMessage('guide', getGuidedCopy().prompts[1]);
+        guidedStep = 2;
+      } else if (guidedStep === 2) {
+        promptLabel.textContent = getGuidedCopy().labels[2];
+        addMessage('guide', getGuidedCopy().prompts[2]);
+        guidedStep = 3;
+      } else if (guidedStep === 3) {
+        promptLabel.textContent = getGuidedCopy().labels[3];
+        addMessage('guide', getGuidedCopy().prompts[3]);
+        guidedStep = 4;
+      } else if (guidedStep === 4) {
+        promptLabel.textContent = getGuidedCopy().labels[4];
+        addMessage('guide', getGuidedCopy().prompts[4]);
+        guidedStep = 5;
+      } else {
+const synthesis = [
+          getGuidedCopy().synthesis[0],
+          `${getGuidedCopy().synthesis[1]} ${guidedAnswers[0]}`,
+          `${getGuidedCopy().synthesis[2]} ${guidedAnswers[1]}`,
+          `${getGuidedCopy().synthesis[3]} ${guidedAnswers[2]}`,
+          `${getGuidedCopy().synthesis[4]} ${guidedAnswers[3]}`,
+          `${getGuidedCopy().synthesis[5]} ${guidedAnswers[4]}`,
+          getGuidedCopy().synthesis[6]
+        ].join('\n');
+        addMessage('guide', synthesis);
+        addMessage('guide', getGuidedCopy().close);
+        promptLabel.textContent = getGuidedCopy().labels[5];
+        askButton.textContent = getGuidedCopy().buttons[1];
+        guidedStep = 6;
+      }
+      field.focus();
+    });
+    document.querySelector('#continue').addEventListener('click', () => {
+      document.querySelector('#next-prompt').textContent = document.querySelector('#observation').value.trim()
+        ? getGuidedCopy().observation[0]
+        : getGuidedCopy().observation[1];
+    });
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
