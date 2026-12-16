@@ -15,8 +15,8 @@ const maxBodyBytes = 32_000;
 const rateLimitWindowMs = 60_000;
 const maxRequestsPerWindow = 10;
 const recentRequests = new Map();
-if (publicHost && Buffer.byteLength(pilotAccessCode, 'utf8') < 16) {
-  throw new Error('A public deployment requires PILOT_ACCESS_CODE with at least 16 characters.');
+if (publicHost && pilotAccessCode && Buffer.byteLength(pilotAccessCode, 'utf8') < 16) {
+  throw new Error('PILOT_ACCESS_CODE must have at least 16 characters when enabled.');
 }
 const responseLanguages = {
   pt: 'português',
@@ -74,7 +74,7 @@ function sendJson(response, status, value) {
 }
 
 function hasPilotAccess(request) {
-  if (!publicHost) return true;
+  if (!publicHost || !pilotAccessCode) return true;
   const authorization = request.headers.authorization || '';
   if (!authorization.startsWith('Basic ')) return false;
 
