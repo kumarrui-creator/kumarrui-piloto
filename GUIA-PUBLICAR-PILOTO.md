@@ -1,39 +1,26 @@
 # Publicar o piloto Kumarrui
 
-Este guia prepara um piloto fechado, acessível por convite. A publicação torna o site acessível pela internet; não publiques até reveres os limites e a privacidade.
+Este guia configura o piloto para acesso público por link. Qualquer pessoa com o endereço poderá abrir o site e usar a ligação à IA.
 
-## 1. Preparar um repositório privado
+## 1. Repositório e código
 
-Cria um repositório **privado** no GitHub e envia apenas os ficheiros do projeto. O `.gitignore` exclui `.env` e outros ficheiros de ambiente; confirma que `.env` não aparece na lista antes de publicar. Nunca envies a chave da API para o GitHub.
+O repositório GitHub usado pelo serviço é público, por isso o código pode ser visto por qualquer pessoa. O `.gitignore` exclui `.env`; confirma sempre que a chave da API não aparece nos ficheiros enviados ao GitHub. Mantém `OPENAI_API_KEY` apenas como variável secreta no Render.
 
-## 2. Criar o serviço web
+## 2. Serviço no Render
 
-No Render, cria um **Web Service** ligado ao repositório privado. Usa:
+O serviço Web Service já está ligado ao repositório `kumarrui-piloto`. Mantém as definições existentes de publicação. O plano Free pode adormecer após um período sem visitas, e o primeiro acesso depois disso pode demorar.
 
-- Build command: `npm install`
-- Start command: `node server.mjs`
-- Plano: Free para o piloto inicial
+## 3. Variáveis no Render
 
-O plano Free pode adormecer após 15 minutos sem visitas, e o primeiro acesso depois disso pode demorar.
+Na área **Environment** do serviço, mantém: `HOST` = `0.0.0.0` e `OPENAI_API_KEY` configurada como segredo. `OPENAI_MODEL` pode manter o modelo atual.
 
-## 3. Configurar as variáveis secretas no Render
+Para deixar o piloto público sem pedir código, remove `PILOT_ACCESS_CODE` da área **Environment** e publica novamente o serviço. Se definires essa variável com pelo menos 16 caracteres, o acesso volta a pedir o utilizador `kumarrui` e o código.
 
-Na área **Environment** do serviço, define:
+Quando a publicação terminar, partilha o endereço `https://kumarrui-piloto.onrender.com`. Qualquer pessoa com o link poderá enviar pedidos à API configurada no serviço.
 
-- `HOST` = `0.0.0.0`
-- `PILOT_ACCESS_CODE` = um código aleatório com pelo menos 16 caracteres, partilhado apenas com os convidados
-- `OPENAI_API_KEY` = a chave configurada por ti na conta da API
-- `OPENAI_MODEL` = o modelo que já usas, se necessário
+## 4. Utilização e privacidade
 
-Não coloques a chave da API neste ficheiro, no repositório, em mensagens ou no navegador. O serviço falha ao iniciar publicamente se faltar um código de acesso válido.
-
-Quando o Render concluir a publicação, envia aos convidados o endereço `onrender.com` e o código de acesso. O navegador pedirá o nome de utilizador `kumarrui` e o código. Partilha o código por um canal apropriado e não recolhas as conversas dos participantes.
-
-## 4. Antes de convidar pessoas
-
-- Configura um limite de gasto efetivo para o projeto da API, além dos alertas. Os alertas, por si só, não interrompem pedidos e os limites podem exceder ligeiramente antes de serem aplicados.
-- Faz primeiro um acesso de verificação com o código de piloto e confirma que a página abre e que a ligação à IA responde.
-- Convida um grupo pequeno de adultos, informa que as mensagens enviadas à IA são processadas pelo fornecedor e pede feedback sem cópias de conversas nem dados identificáveis.
-- Se o piloto terminar, suspende o serviço no Render e revoga ou roda a chave/código que já não forem necessários.
-
-O servidor limita pedidos por endereço de origem, mas esta proteção básica não substitui os limites da conta da API. A chave da API e o código de acesso nunca devem ser partilhados neste chat.
+- Mantém o limite de gasto da API em 5 € e acompanha o consumo. Um limite pode ser aplicado com algum atraso, incluindo pedidos que já estejam em curso.
+- O servidor limita pedidos a 10 por minuto por endereço de origem; esta proteção não substitui o limite de gasto.
+- Informa quem testar que as mensagens enviadas à IA são processadas pela OpenAI. O servidor não guarda conversas; o histórico só fica no navegador se a pessoa ativar essa opção.
+- Se terminares o piloto, suspende o serviço no Render e revê a chave da API.
