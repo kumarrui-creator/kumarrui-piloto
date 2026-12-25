@@ -165,23 +165,23 @@
       <h2 id="ai-title">Conversar com ESPIRITUALOGIA Kumarrui</h2>
       <p class="note">Quando carregas em “Enviar”, a mensagem e o histórico desta sessão são enviados à API de IA. Se também marcares a opção acima, as tuas escolhas e o contexto do questionário serão enviados para orientar a resposta. Evita nomes e dados que te identifiquem.</p>
       <p class="note">O servidor do protótipo não guarda o histórico. “Limpar conversa” limpa apenas o histórico desta página; não apaga dados já enviados à API. Embora o protótipo peça à API para não guardar o estado da resposta, registos de prevenção de abuso podem conter conteúdo por até 30 dias, por defeito. <a href="https://developers.openai.com/api/docs/guides/your-data" target="_blank" rel="noopener noreferrer">Consulta os controlos de dados da API OpenAI</a>.</p>
-      <label for="ai-question">O que gostarias de explorar?</label>
-      <textarea id="ai-question" maxlength="4000" placeholder="Escreve uma pergunta ou experiência…"></textarea>
       <label for="remember-conversation" class="remember-option"><input id="remember-conversation" type="checkbox"> Guardar esta conversa neste dispositivo</label>
       <p id="remember-note" class="note">Por privacidade, a conversa só fica guardada se ativares esta opção. Fica neste navegador e pode ser vista por quem usar este perfil.</p>
+      <div id="ai-dialogue" role="log" aria-live="polite"></div>
+      <label for="ai-question">O que gostarias de explorar?</label>
+      <textarea id="ai-question" maxlength="4000" placeholder="Escreve uma pergunta ou experiência…"></textarea>
       <button id="ai-send" type="button">Enviar</button>
       <button id="ai-clear" class="secondary" type="button">Limpar conversa</button>
       <p id="ai-status" class="note" aria-live="polite"></p>
-      <div id="ai-dialogue" aria-live="polite"></div>
     </section>
     <section class="card" aria-labelledby="prompt-label">
+      <div id="dialogue" role="log" aria-live="polite"></div>
       <label id="prompt-label" for="question">Reflexão guiada sobre uma situação</label>
       <textarea id="question" placeholder="Escreve uma pergunta ou algo que estás a tentar compreender…"></textarea>
       <button id="ask" type="button">Começar reflexão guiada</button>
       <button id="explore" class="secondary" type="button">Explorar uma pergunta por observação</button>
       <p class="note">Este exercício usa perguntas preparadas e não chama a IA. O que escreveres fica apenas nesta página e não é guardado.</p>
       <p id="reply" aria-live="polite"></p>
-      <div id="dialogue" aria-live="polite"></div>
       <div id="observation-step" hidden>
         <label for="observation">Que observação ou experiência te ajudaria a explorar esta pergunta?</label>
         <textarea id="observation" placeholder="Descreve algo que possas observar ou experimentar…"></textarea>
@@ -599,6 +599,7 @@
       message.className = `message ${kind}`;
       message.textContent = kind === 'user' ? `${getPageCopy().you}: ${text}` : `Kumarrui: ${text}`;
       dialogue.append(message);
+      requestAnimationFrame(() => field.scrollIntoView({ block: 'nearest' }));
     }
 
     function addAiMessage(kind, text) {
@@ -606,6 +607,10 @@
       message.className = `message ${kind}`;
       message.textContent = kind === 'user' ? `${getPageCopy().you}: ${text}` : `ESPIRITUALOGIA Kumarrui: ${text}`;
       aiDialogue.append(message);
+    }
+
+    function showAiComposer() {
+      requestAnimationFrame(() => aiQuestion.scrollIntoView({ block: 'nearest' }));
     }
 
     function getOrientation() {
@@ -631,6 +636,7 @@
       persistAiHistory();
       addAiMessage('user', message);
       aiQuestion.value = '';
+      showAiComposer();
       aiSend.disabled = true;
       aiClear.disabled = true;
       aiStatus.textContent = getExtendedCopy().status.waiting;
@@ -651,11 +657,14 @@
       } catch (error) {
         aiHistory.pop();
         persistAiHistory();
+        aiDialogue.lastElementChild?.remove();
+        aiQuestion.value = message;
         aiStatus.textContent = error.message || getExtendedCopy().status.fail;
       } finally {
         aiSend.disabled = false;
         aiClear.disabled = false;
-        aiQuestion.focus();
+        aiQuestion.focus({ preventScroll: true });
+        showAiComposer();
       }
     });
 
