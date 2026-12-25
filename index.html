@@ -543,6 +543,47 @@
     });
     let guidedStep = 0;
     let guidedAnswers = [];
+    let guidedMode = 'situation';
+    let guidedChoicePending = false;
+    let guidedTopic = '';
+    const reflectionChoices = {
+      pt: {
+        start: 'O que gostarias de investigar? Podes apresentar uma ideia, uma pergunta ou uma situação.',
+        question: 'Vamos partir do que escreveste. Preferes explorar esta ideia ou descrever uma situação concreta?',
+        idea: 'Explorar a ideia', situation: 'Descrever uma situação',
+        unknown: 'É legítimo não saber. Podemos deixar essa questão em aberto e continuar a explorar.',
+        prompts: ['O que te leva a querer investigar esta ideia?', 'Que aspetos observas diretamente e quais são interpretações ou hipóteses?', 'Que outra perspetiva gostarias de considerar?', 'O que gostarias de observar ou investigar a seguir?'],
+        labels: ['A ideia', 'O que te leva a investigá-la?', 'O que observas ou interpretas?', 'Outra perspetiva', 'O que investigar a seguir?'],
+        unknownWords: /^(n[aã]o sei|n[aã]o (?:tenho|temos) (?:informa[cç][aã]o|dados|a certeza|certeza)|sem informa[cç][aã]o|ainda n[aã]o sei)[.!?\s]*$/i
+      },
+      es: {
+        start: '¿Qué te gustaría investigar? Puedes presentar una idea, una pregunta o una situación.',
+        question: 'Partamos de lo que escribiste. ¿Prefieres explorar esta idea o describir una situación concreta?',
+        idea: 'Explorar la idea', situation: 'Describir una situación',
+        unknown: 'Es válido no saberlo. Podemos dejar esa cuestión abierta y seguir explorando.',
+        prompts: ['¿Qué te lleva a investigar esta idea?', '¿Qué observas directamente y qué son interpretaciones o hipótesis?', '¿Qué otro punto de vista te gustaría considerar?', '¿Qué te gustaría observar o investigar a continuación?'],
+        labels: ['La idea', '¿Qué te lleva a investigarla?', '¿Qué observas o interpretas?', 'Otra perspectiva', '¿Qué investigar después?'],
+        unknownWords: /^(no s[eé]|no tengo (?:informaci[oó]n|datos|certeza|seguridad)|sin informaci[oó]n|todav[ií]a no s[eé])[.!?\s]*$/i
+      },
+      en: {
+        start: 'What would you like to investigate? You can start with an idea, a question or a situation.',
+        question: 'Let’s start from what you wrote. Would you prefer to explore this idea or describe a specific situation?',
+        idea: 'Explore the idea', situation: 'Describe a situation',
+        unknown: 'It is fine not to know. We can leave that question open and keep exploring.',
+        prompts: ['What leads you to want to investigate this idea?', 'What do you observe directly, and what are interpretations or hypotheses?', 'What other perspective would you like to consider?', 'What would you like to observe or investigate next?'],
+        labels: ['The idea', 'What leads you to investigate it?', 'What you observe or interpret', 'Another perspective', 'What to investigate next'],
+        unknownWords: /^(i (?:do not|don.t) know|i (?:have no|don.t have) (?:information|data)|not sure|no information)[.!?\s]*$/i
+      },
+      fr: {
+        start: 'Que voudrais-tu examiner ? Tu peux partir d’une idée, d’une question ou d’une situation.',
+        question: 'Partons de ce que tu as écrit. Préfères-tu explorer cette idée ou décrire une situation précise ?',
+        idea: 'Explorer l’idée', situation: 'Décrire une situation',
+        unknown: 'Il est légitime de ne pas savoir. Nous pouvons laisser cette question ouverte et poursuivre l’exploration.',
+        prompts: ['Qu’est-ce qui te pousse à examiner cette idée ?', 'Qu’observes-tu directement et que considères-tu comme une interprétation ou une hypothèse ?', 'Quel autre point de vue aimerais-tu envisager ?', 'Que voudrais-tu observer ou examiner ensuite ?'],
+        labels: ['L’idée', 'Ce qui te pousse à l’examiner', 'Ce que tu observes ou interprètes', 'Un autre point de vue', 'Ce qui reste à examiner'],
+        unknownWords: /^(je ne sais pas|je n.ai pas (?:d.information|de donn[ée]es|de certitude)|sans information|pas s[uû]r)[.!?\s]*$/i
+      }
+    };
     document.querySelector('#prepare').addEventListener('click', () => {
       const topic = document.querySelector('#topic').value;
       const need = document.querySelector('#need').value;
@@ -637,6 +678,35 @@
       observationStep.hidden = false;
       document.querySelector('#observation').focus();
     });
+    const getReflectionChoices = () => reflectionChoices[aiLanguage.value] || reflectionChoices.pt;
+    function offerReflectionChoice() {
+      const copy = getReflectionChoices();
+      guidedChoicePending = true;
+      askButton.disabled = true;
+      addMessage('guide', copy.question);
+      const choices = document.createElement('div');
+      choices.className = 'message';
+      for (const [mode, label] of [['idea', copy.idea], ['situation', copy.situation]]) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'secondary';
+        button.textContent = label;
+        button.style.marginRight = '8px';
+        button.addEventListener('click', () => {
+          guidedChoicePending = false;
+          guidedMode = mode;
+          guidedAnswers = mode === 'idea' ? [guidedTopic] : [];
+          guidedStep = mode === 'idea' ? 2 : 1;
+          promptLabel.textContent = mode === 'idea' ? copy.labels[1] : getGuidedCopy().labels[0];
+          choices.remove();
+          askButton.disabled = false;
+          addMessage('guide', mode === 'idea' ? copy.prompts[0] : getGuidedCopy().prompts[0]);
+          field.focus();
+        });
+        choices.append(button);
+      }
+      dialogue.append(choices);
+    }
     askButton.addEventListener('click', () => {
       observationStep.hidden = true;
       reply.textContent = '';
@@ -644,11 +714,14 @@
         dialogue.replaceChildren();
         guidedStep = 0;
         guidedAnswers = [];
-        promptLabel.textContent = getGuidedCopy().labels[0];
+        guidedMode = 'situation';
+        guidedChoicePending = false;
+        guidedTopic = '';
+        promptLabel.textContent = getReflectionChoices().start;
         field.placeholder = getPageCopy().guidedPlaceholder;
         askButton.textContent = getGuidedCopy().buttons[0];
-        guidedStep = 1;
-        addMessage('guide', getGuidedCopy().prompts[0]);
+        guidedStep = 7;
+        addMessage('guide', getReflectionChoices().start);
         field.value = '';
         field.focus();
         return;
@@ -660,9 +733,29 @@
         field.focus();
         return;
       }
-      guidedAnswers.push(answer);
       addMessage('user', answer);
       field.value = '';
+      if (guidedStep === 7) {
+        guidedTopic = answer;
+        if (getReflectionChoices().unknownWords.test(answer)) addMessage('guide', getReflectionChoices().unknown);
+        offerReflectionChoice();
+        return;
+      }
+      if (getReflectionChoices().unknownWords.test(answer)) {
+        addMessage('guide', getReflectionChoices().unknown);
+        if (guidedStep === 1) {
+          offerReflectionChoice();
+          return;
+        }
+      }
+      guidedAnswers.push(answer);
+      if (guidedMode === 'idea' && guidedStep >= 2 && guidedStep <= 4) {
+        promptLabel.textContent = getReflectionChoices().labels[guidedStep];
+        addMessage('guide', getReflectionChoices().prompts[guidedStep - 1]);
+        guidedStep++;
+        field.focus();
+        return;
+      }
       if (guidedStep === 1) {
         promptLabel.textContent = getGuidedCopy().labels[1];
         addMessage('guide', getGuidedCopy().prompts[1]);
@@ -682,11 +775,7 @@
       } else {
 const synthesis = [
           getGuidedCopy().synthesis[0],
-          `${getGuidedCopy().synthesis[1]} ${guidedAnswers[0]}`,
-          `${getGuidedCopy().synthesis[2]} ${guidedAnswers[1]}`,
-          `${getGuidedCopy().synthesis[3]} ${guidedAnswers[2]}`,
-          `${getGuidedCopy().synthesis[4]} ${guidedAnswers[3]}`,
-          `${getGuidedCopy().synthesis[5]} ${guidedAnswers[4]}`,
+          ...guidedAnswers.map((value, index) => `${(guidedMode === 'idea' ? getReflectionChoices().labels : getGuidedCopy().synthesis.slice(1, 6))[index]} ${value}`),
           getGuidedCopy().synthesis[6]
         ].join('\n');
         addMessage('guide', synthesis);
