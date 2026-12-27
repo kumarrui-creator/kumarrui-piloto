@@ -605,7 +605,21 @@
     function addAiMessage(kind, text) {
       const message = document.createElement('p');
       message.className = `message ${kind}`;
-      message.textContent = kind === 'user' ? `${getPageCopy().you}: ${text}` : `ESPIRITUALOGIA Kumarrui: ${text}`;
+      if (kind === 'user') {
+        message.textContent = `${getPageCopy().you}: ${text}`;
+      } else {
+        message.append(document.createTextNode('ESPIRITUALOGIA Kumarrui: '));
+        const bold = /\*\*([^*\n]+)\*\*/g;
+        let position = 0;
+        for (const match of text.matchAll(bold)) {
+          message.append(document.createTextNode(text.slice(position, match.index)));
+          const strong = document.createElement('strong');
+          strong.textContent = match[1];
+          message.append(strong);
+          position = match.index + match[0].length;
+        }
+        message.append(document.createTextNode(text.slice(position)));
+      }
       aiDialogue.append(message);
     }
 
