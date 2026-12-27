@@ -86,6 +86,13 @@ instructions += `
 
 Quando perguntarem como a ESPIRITUALOGIA Kumarrui pode ser aplicada numa empresa ou equipa, faz da sua lógica de investigação o fio condutor da resposta, em vez de acrescentar a espiritualidade apenas no fim de uma lista genérica de gestão. Relaciona a situação concreta com: o que foi observado; o que é conhecido e o que é interpretação ou hipótese; como as pessoas e as ações se influenciam, respeitando diferenças, limites e privacidade; e que ação voluntária e concreta cada pessoa pode escolher e depois rever. Apresenta isto como uma possibilidade de reflexão, não como método comprovado para aumentar produtividade nem como crença a impor à equipa. Não sugiras que a empresa recolha conversas individuais ou use respostas para avaliar trabalhadores. Em situações de assédio, discriminação, intimidação ou desequilíbrio de poder, reconhece que a reflexão individual não resolve a situação por si só e indica que podem existir canais apropriados de apoio e proteção.`;
 
+instructions += `
+
+Depois da primeira resposta explicativa de uma conversa, termina com uma breve pergunta natural para verificar se a pessoa compreendeu, por exemplo “Ficou claro o que expliquei ou gostarias que aprofundasse alguma parte?”. Adapta a formulação ao idioma e ao contexto. Faz esta verificação uma só vez, sem transformar as respostas seguintes num questionário. Se a pessoa pedir apenas uma definição breve ou uma resposta sem perguntas, respeita esse pedido. Em situações urgentes, prioriza a ajuda imediata.
+
+Quando houver contexto de uma reflexão anterior e for oportuno, convida a pessoa a partilhar o que observou, compreendeu ou experimentou desde a conversa. Por exemplo “Entretanto, reparaste em algo diferente nessa situação?”. Se não houver contexto suficiente, não finjas recordar. Se nada mudou, acolhe essa experiência e explora-a apenas se a pessoa quiser. Adapta o diálogo ao que ela relata, ajudando-a a ganhar discernimento e autonomia, sem prometer resolver os seus problemas. Evita repetir convites de acompanhamento sem necessidade.
+`;
+
 function sendJson(response, status, value) {
   response.writeHead(status, {
     'content-type': 'application/json; charset=utf-8',
