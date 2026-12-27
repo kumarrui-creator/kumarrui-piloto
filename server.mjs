@@ -257,6 +257,8 @@ async function handleChat(request, response) {
 }
 
 const server = createServer(async (request, response) => {
+  const pathname = new URL(request.url, 'http://localhost').pathname;
+
   if (!requestPilotAccess(request, response)) return;
 
   if (request.method === 'POST' && request.url === '/api/chat') {
@@ -264,7 +266,7 @@ const server = createServer(async (request, response) => {
     return;
   }
 
-  if (request.method === 'GET' && (request.url === '/' || request.url === '/index.html')) {
+  if (request.method === 'GET' && (pathname === '/' || pathname === '/index.html')) {
     try {
       const page = await readFile(join(here, 'index.html'));
       response.writeHead(200, {
