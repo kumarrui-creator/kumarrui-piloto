@@ -50,6 +50,10 @@
     #observation-step { margin-top: 18px; }
     #observation-step[hidden] { display: none; }
     footer { margin-top: 22px; color: #718279; font-size: .82rem; }
+    #feedback-panel { margin-top: 20px; border-top: 1px solid #b9a7d6; padding-top: 12px; }
+    #feedback-ratings label { display: block; font-weight: normal; }
+    #feedback-ratings input { width: auto; }
+    #feedback-ratings { margin: 10px 0; }
   </style>
 </head>
 <body>
@@ -173,6 +177,20 @@
       <button id="ai-send" type="button">Enviar</button>
       <button id="ai-clear" class="secondary" type="button">Limpar conversa</button>
       <p id="ai-status" class="note" aria-live="polite"></p>
+      <div id="feedback-panel" hidden>
+        <h3 id="feedback-title">A conversa ajudou-te?</h3>
+        <p id="feedback-note">Feedback opcional. A avaliação e o comentário ficam nos registos do alojamento, acessíveis ao responsável pelo piloto. Não incluas dados pessoais.</p>
+        <fieldset id="feedback-ratings">
+          <legend id="feedback-legend">Escolhe uma opção</legend>
+          <label><input type="radio" name="feedback-rating" value="helpful"> <span data-rating="helpful">Ajudou-me</span></label>
+          <label><input type="radio" name="feedback-rating" value="partial"> <span data-rating="partial">Ajudou parcialmente</span></label>
+          <label><input type="radio" name="feedback-rating" value="not_helpful"> <span data-rating="not_helpful">Não me ajudou</span></label>
+        </fieldset>
+        <label id="feedback-comment-label" for="feedback-comment">Queres explicar porquê? (opcional)</label>
+        <textarea id="feedback-comment" maxlength="500"></textarea>
+        <button id="feedback-send" type="button">Enviar feedback</button>
+        <p id="feedback-status" role="status"></p>
+      </div>
     </section>
     <section class="card" aria-labelledby="prompt-label">
       <div id="dialogue" role="log" aria-live="polite"></div>
@@ -494,6 +512,7 @@
       document.querySelector('#observation').placeholder = copy.observationPlaceholder;
       document.querySelector('#continue').textContent = copy.continue;
       document.querySelector('footer').textContent = copy.footer;
+      applyFeedbackLanguage();
       aiStatus.textContent = '';
     }
     const getPageCopy = () => pageLanguageCopy[aiLanguage.value] || pageLanguageCopy.pt;
@@ -501,6 +520,55 @@
     const getGuidedCopy = () => getExtendedCopy().guided;
     const aiHistoryStorageKey = 'kumarrui-chat-history';
     const rememberPreferenceKey = 'kumarrui-remember-chat';
+    const feedbackCopy = {
+      pt: ['A conversa ajudou-te?', 'Feedback opcional. A avaliação e o comentário ficam nos registos do alojamento, acessíveis ao responsável pelo piloto. Não incluas dados pessoais.', 'Escolhe uma opção', 'Ajudou-me', 'Ajudou parcialmente', 'Não me ajudou', 'Queres explicar porquê? (opcional)', 'Enviar feedback', 'Obrigado pelo feedback.', 'Escolhe uma opção primeiro.', 'Não foi possível enviar. Tenta novamente.'],
+      es: ['¿Te ayudó la conversación?', 'Opinión opcional. La valoración y el comentario quedan en los registros del alojamiento, accesibles al responsable del piloto. No incluyas datos personales.', 'Elige una opción', 'Me ayudó', 'Me ayudó parcialmente', 'No me ayudó', '¿Quieres explicar por qué? (opcional)', 'Enviar opinión', 'Gracias por tu opinión.', 'Elige una opción primero.', 'No se pudo enviar. Inténtalo de nuevo.'],
+      en: ['Did the conversation help you?', 'Optional feedback. Your rating and comment are kept in hosting logs accessible to the pilot operator. Do not include personal data.', 'Choose an option', 'It helped me', 'It partly helped', 'It did not help', 'Would you like to explain why? (optional)', 'Send feedback', 'Thank you for your feedback.', 'Choose an option first.', 'Could not send. Please try again.'],
+      fr: ['La conversation vous a-t-elle aidé ?', 'Avis facultatif. La note et le commentaire restent dans les journaux de l’hébergement, accessibles au responsable du pilote. N’incluez pas de données personnelles.', 'Choisissez une option', 'Elle m’a aidé', 'Elle m’a partiellement aidé', 'Elle ne m’a pas aidé', 'Voulez-vous expliquer pourquoi ? (facultatif)', 'Envoyer mon avis', 'Merci pour votre avis.', 'Choisissez d’abord une option.', 'Envoi impossible. Réessayez.']
+    };
+    const feedbackPanel = document.querySelector('#feedback-panel');
+    const feedbackStatus = document.querySelector('#feedback-status');
+    const feedbackSend = document.querySelector('#feedback-send');
+    let feedbackSent = false;
+    function applyFeedbackLanguage() {
+      const t = feedbackCopy[aiLanguage.value] || feedbackCopy.pt;
+      for (const [selector, index] of [['#feedback-title',0],['#feedback-note',1],['#feedback-legend',2],['[data-rating="helpful"]',3],['[data-rating="partial"]',4],['[data-rating="not_helpful"]',5],['#feedback-comment-label',6],['#feedback-send',7]]) {
+        document.querySelector(selector).textContent = t[index];
+      }
+      if (feedbackSent) feedbackStatus.textContent = t[8];
+    }
+    function resetFeedback() {
+      feedbackSent = false;
+      feedbackPanel.hidden = true;
+      document.querySelectorAll('input[name="feedback-rating"]').forEach(input => { input.checked = false; });
+      document.querySelector('#feedback-comment').value = '';
+      feedbackStatus.textContent = '';
+      feedbackSend.disabled = false;
+      document.querySelector('#feedback-ratings').disabled = false;
+      document.querySelector('#feedback-comment').disabled = false;
+    }
+    feedbackSend.addEventListener('click', async () => {
+      if (feedbackSent) return;
+      const t = feedbackCopy[aiLanguage.value] || feedbackCopy.pt;
+      const rating = document.querySelector('input[name="feedback-rating"]:checked')?.value;
+      if (!rating) { feedbackStatus.textContent = t[9]; return; }
+      feedbackSend.disabled = true;
+      try {
+        const response = await fetch('/api/feedback', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ rating, comment: document.querySelector('#feedback-comment').value.trim() })
+        });
+        if (!response.ok) throw new Error('feedback');
+        feedbackSent = true;
+        document.querySelector('#feedback-ratings').disabled = true;
+        document.querySelector('#feedback-comment').disabled = true;
+        feedbackStatus.textContent = (feedbackCopy[aiLanguage.value] || feedbackCopy.pt)[8];
+      } catch {
+        feedbackStatus.textContent = (feedbackCopy[aiLanguage.value] || feedbackCopy.pt)[10];
+        feedbackSend.disabled = false;
+      }
+    });
     const savedLanguage = localStorage.getItem('kumarrui-language');
     if (savedLanguage && pageLanguageCopy[savedLanguage]) aiLanguage.value = savedLanguage;
     aiLanguage.addEventListener('change', () => {
@@ -520,6 +588,7 @@
           ).slice(-20);
           aiHistory.forEach((item) => addAiMessage(item.role === 'user' ? 'user' : 'guide', item.content));
           if (aiHistory.length) aiStatus.textContent = getExtendedCopy().status.restored;
+          feedbackPanel.hidden = !aiHistory.some(item => item.role === 'assistant');
         }
       } catch {
         localStorage.removeItem(aiHistoryStorageKey);
@@ -667,6 +736,7 @@
         aiHistory = aiHistory.slice(-20);
         persistAiHistory();
         addAiMessage('guide', result.answer);
+        feedbackPanel.hidden = feedbackSent;
         aiStatus.textContent = getExtendedCopy().status.done;
       } catch (error) {
         aiHistory.pop();
@@ -684,6 +754,7 @@
 
     aiClear.addEventListener('click', () => {
       aiHistory = [];
+      resetFeedback();
       localStorage.removeItem(aiHistoryStorageKey);
       aiDialogue.replaceChildren();
       aiQuestion.value = '';

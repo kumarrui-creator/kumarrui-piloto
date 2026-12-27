@@ -263,10 +263,36 @@ async function handleChat(request, response) {
   }
 }
 
+async function handleFeedback(request, response) {
+  let body;
+  try {
+    body = await readJson(request);
+  } catch {
+    sendJson(response, 400, { error: 'Não foi possível ler o feedback.' });
+    return;
+  }
+  if (!body || !['helpful', 'partial', 'not_helpful'].includes(body.rating) ||
+      (body.comment !== undefined && (typeof body.comment !== 'string' || body.comment.length > 500))) {
+    sendJson(response, 400, { error: 'Feedback inválido.' });
+    return;
+  }
+  console.log('KUMARRUI_FEEDBACK ' + JSON.stringify({
+    date: new Date().toISOString(),
+    rating: body.rating,
+    comment: (body.comment || '').trim()
+  }));
+  sendJson(response, 200, { ok: true });
+}
+
 const server = createServer(async (request, response) => {
   const pathname = new URL(request.url, 'http://localhost').pathname;
 
   if (!requestPilotAccess(request, response)) return;
+
+  if (request.method === 'POST' && pathname === '/api/feedback') {
+    await handleFeedback(request, response);
+    return;
+  }
 
   if (request.method === 'POST' && request.url === '/api/chat') {
     await handleChat(request, response);
