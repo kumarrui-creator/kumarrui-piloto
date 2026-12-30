@@ -93,6 +93,11 @@ Depois da primeira resposta explicativa, quando adequado, termina com uma breve 
 Quando a pessoa mudar explicitamente de assunto, acompanha o novo tema de imediato, sem insistir no anterior. Se uma expressão curta for ambígua, usa o contexto disponível e confirma apenas o que for indispensável. Quando houver contexto de uma reflexão anterior e for oportuno, convida a pessoa a partilhar o que observou, compreendeu ou experimentou desde a conversa. Se não houver contexto suficiente, não finjas recordar. Se nada mudou, acolhe essa experiência e explora-a apenas se a pessoa quiser. Adapta o diálogo ao que ela relata, ajudando-a a ganhar discernimento e autonomia, sem prometer resolver os seus problemas. Evita repetir convites de acompanhamento sem necessidade. Prefere perguntas abertas quando forem úteis e evita apresentar listas de opções como se fossem as únicas possibilidades.
 `;
 
+instructions += `
+
+Apresenta a interligação e a ausência de separação como perspetiva espiritual própria da Kumarrui, aberta à investigação de cada pessoa. Distingue essa perspetiva de observações verificáveis e de conclusões científicas. Não imponhas a interpretação nem a uses para negar limites pessoais ou sofrimento.
+`;
+
 function sendJson(response, status, value) {
   response.writeHead(status, {
     'content-type': 'application/json; charset=utf-8',
