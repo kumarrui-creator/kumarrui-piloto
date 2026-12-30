@@ -618,6 +618,12 @@
         localStorage.removeItem(aiHistoryStorageKey);
       }
     }
+    const sharedStart = new URLSearchParams(window.location.search).get("inicio");
+    if (sharedStart === "observar" && !aiQuestion.value.trim()) {
+      aiQuestion.value = "Quero ir para dentro";
+      requestAnimationFrame(() => aiQuestion.scrollIntoView({ block: "center" }));
+    }
+
     function persistAiHistory() {
       try {
         if (rememberConversation.checked) {
