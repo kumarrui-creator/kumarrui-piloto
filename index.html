@@ -74,6 +74,7 @@
       <h2 id="ai-title">Conversar com ESPIRITUALOGIA Kumarrui</h2>
       <p class="note">Quando carregas em “Enviar”, a mensagem e o histórico desta sessão são enviados à API de IA. Se também marcares a opção no questionário abaixo, as tuas escolhas e o contexto do questionário serão enviados para orientar a resposta. Evita nomes e dados que te identifiquem.</p>
       <p class="note">O servidor do protótipo não guarda o histórico. “Limpar conversa” limpa apenas o histórico desta página; não apaga dados já enviados à API. Embora o protótipo peça à API para não guardar o estado da resposta, registos de prevenção de abuso podem conter conteúdo por até 30 dias, por defeito. <a href="https://developers.openai.com/api/docs/guides/your-data" target="_blank" rel="noopener noreferrer">Consulta os controlos de dados da API OpenAI</a>.</p>
+      <p id="practice-reminder">Esta prática é voluntária. Podes parar a qualquer momento. Se sentires desconforto, volta a atenção ao que te rodeia.</p>
       <label for="remember-conversation" class="remember-option"><input id="remember-conversation" type="checkbox"> Guardar esta conversa neste dispositivo</label>
       <p id="remember-note" class="note">Por privacidade, a conversa só fica guardada se ativares esta opção. Fica neste navegador e pode ser vista por quem usar este perfil.</p>
       <div id="ai-dialogue" role="log" aria-live="polite"></div>
@@ -535,6 +536,7 @@
       document.querySelector('#continue').textContent = copy.continue;
       document.querySelector('footer').textContent = copy.footer;
       applyIdentityLanguage(language);
+      document.querySelector("#practice-reminder").textContent = ({"pt":"Esta prática é voluntária. Podes parar a qualquer momento. Se sentires desconforto, volta a atenção ao que te rodeia.","es":"Esta práctica es voluntaria. Puedes parar en cualquier momento. Si sientes incomodidad, vuelve tu atención a lo que te rodea.","en":"This practice is voluntary. You can stop at any time. If you feel uncomfortable, bring your attention back to your surroundings.","fr":"Cette pratique est facultative. Tu peux arrêter à tout moment. Si tu ressens un inconfort, reporte ton attention sur ce qui t’entoure."})[language] || "Esta prática é voluntária. Podes parar a qualquer momento. Se sentires desconforto, volta a atenção ao que te rodeia.";
       applyHelpLanguage(language);
       applyFeedbackLanguage();
       aiStatus.textContent = '';
